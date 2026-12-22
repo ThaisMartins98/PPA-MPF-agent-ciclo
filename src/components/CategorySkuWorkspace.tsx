@@ -13,6 +13,7 @@ import { FloraMultiSelect } from './dsgb/FloraMultiSelect'
 import { FloraSectionHead } from './dsgb/FloraSectionHead'
 import { FloraSelect } from './dsgb/FloraSelect'
 import { FloraTag } from './dsgb/FloraTag'
+import { FloraToast } from './dsgb/FloraToast'
 import { FloraTypography } from './dsgb/FloraTypography'
 import { HealthBadge } from './Badges'
 import { SkuDetailModal } from './SkuDetailModal'
@@ -73,6 +74,7 @@ export function CategorySkuWorkspace({
     categoryReset,
     sendCategoryToBriefing,
     isInBriefingOpening,
+    adminConfig,
   } = useCycle()
 
   const catState = getCategoryState(category)
@@ -310,6 +312,20 @@ export function CategorySkuWorkspace({
     return count
   }, [filtered, getDecision, mode])
 
+  const pendingDesativarCount = useMemo(() => {
+    if (mode !== 'validation') return 0
+    let count = 0
+    for (const s of categorySkus) {
+      if (isInBriefingOpening(s)) continue
+      const d = getDecision(s)
+      const baseline = d.portfolioAction ?? recommendedCycleAction(s)
+      if (baseline === 'Desativar' && d.categoryStatus === 'pending') {
+        count++
+      }
+    }
+    return count
+  }, [categorySkus, getDecision, isInBriefingOpening, mode])
+
   const shown = filtered
   const selectableShownIds = useMemo(
     () => shown.filter((s) => !isInBriefingOpening(s)).map((s) => s.id),
@@ -410,6 +426,12 @@ export function CategorySkuWorkspace({
             <FloraButton
               variant="primary"
               size="sm"
+              disabled={mode === 'validation' && pendingDesativarCount > 0}
+              title={
+                mode === 'validation' && pendingDesativarCount > 0
+                  ? `Valide todos os SKUs recomendados para Desativar antes de enviar (${pendingDesativarCount === 1 ? 'falta 1 SKU' : `faltam ${pendingDesativarCount} SKUs`})`
+                  : undefined
+              }
               onClick={() => {
                 setTargetChoice('')
                 setCustomTarget('')
@@ -456,12 +478,32 @@ export function CategorySkuWorkspace({
       </div>
 
       {sentConfirmation ? (
-        <FloraAlert
+        <FloraToast
           tone="positive"
           title={
             mode === 'review'
               ? 'Envio realizado para categoria'
               : 'Envio realizado para briefing'
+          }
+          onClose={() => setSentConfirmation(false)}
+          action={
+            mode === 'review' ? (
+              <FloraButton
+                variant="secondary"
+                size="sm"
+                onClick={() => navigate(`/validacao/${encodeURIComponent(category)}`)}
+              >
+                Abrir em Validação →
+              </FloraButton>
+            ) : (
+              <FloraButton
+                variant="secondary"
+                size="sm"
+                onClick={() => navigate('/briefing')}
+              >
+                Ir para Briefing →
+              </FloraButton>
+            )
           }
         >
           {mode === 'review' ? (
@@ -470,25 +512,15 @@ export function CategorySkuWorkspace({
               <strong>
                 {nf(catState.definedTarget ?? fullCategorySummary.suggestedTarget)} SKUs ativos
               </strong>
-              .{' '}
-              <button
-                type="button"
-                className="text-link"
-                onClick={() => navigate(`/validacao/${encodeURIComponent(category)}`)}
-              >
-                Abrir em Validação →
-              </button>
+              .
             </>
           ) : (
             <>
               Os <strong>{nf(fullCategorySummary.counts.Desativar)} SKUs</strong> sinalizados para
-              desativação em <strong>{category}</strong> foram enviados para o módulo de Briefing.{' '}
-              <button type="button" className="text-link" onClick={() => navigate('/briefing')}>
-                Ir para Briefing →
-              </button>
+              desativação em <strong>{category}</strong> foram enviados para o módulo de Briefing.
             </>
           )}
-        </FloraAlert>
+        </FloraToast>
       ) : null}
 
       {/* Dados macros (GMV, Margem, SKUs ativos, Sugestão de target + impactos) */}
@@ -501,14 +533,51 @@ export function CategorySkuWorkspace({
         </article>
         <article className="gport-kpi">
           <span className="gport-kpi-accent" aria-hidden />
-          <p className="gport-kpi-label">SKUs ativos</p>
-          <p className="gport-kpi-value">{nf(macros.activeCount)}</p>
-          <p className="gport-kpi-hint">
-            Sugestão de target: <strong>{nf(macros.suggestedTarget)} ativos</strong>
-            {mode === 'validation' && catState.definedTarget != null
-              ? ` · Target Portfólio: ${nf(catState.definedTarget)}`
-              : ''}
-          </p>
+          <p className="gport-kpi-label">SKUs disponíveis → Meta da categoria</p>
+          {(() => {
+            const target = adminConfig.categoryTargets[category] ?? macros.suggestedTarget
+            const availableAfter = macros.activeCount - macros.currentCounts.Desativar
+            const toDeactivate = availableAfter - target
+            const neededTotal = Math.max(0, macros.activeCount - target)
+            const pct =
+              neededTotal > 0
+                ? Math.min(100, Math.round((macros.currentCounts.Desativar / neededTotal) * 100))
+                : 100
+            return (
+              <>
+                <p className="gport-kpi-value">
+                  {nf(availableAfter)}{' '}
+                  <span style={{ fontSize: '0.95rem', fontWeight: 600, opacity: 0.7 }}>
+                    / meta {nf(target)}
+                  </span>
+                </p>
+                <div className="cycle-target-track" aria-hidden>
+                  <div
+                    className={`cycle-target-fill${toDeactivate <= 0 ? ' is-hit' : ''}`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+                <p className="gport-kpi-hint">
+                  {toDeactivate > 0 ? (
+                    <>
+                      Faltam desativar <strong>{nf(toDeactivate)}</strong>{' '}
+                      {toDeactivate === 1 ? 'SKU' : 'SKUs'} · {nf(macros.activeCount)} ativos hoje
+                    </>
+                  ) : toDeactivate === 0 ? (
+                    <>
+                      <strong>Meta atingida ✓</strong> · {nf(macros.currentCounts.Desativar)} para
+                      desativar de {nf(macros.activeCount)}
+                    </>
+                  ) : (
+                    <>
+                      <strong>{nf(Math.abs(toDeactivate))} abaixo da meta ✓</strong> ·{' '}
+                      {nf(macros.currentCounts.Desativar)} para desativar
+                    </>
+                  )}
+                </p>
+              </>
+            )
+          })()}
         </article>
         <article className="gport-kpi">
           <span className="gport-kpi-accent" aria-hidden />

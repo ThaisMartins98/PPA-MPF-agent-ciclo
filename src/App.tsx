@@ -9,6 +9,7 @@ import { RiskDecisionPage } from './pages/RiskDecisionPage'
 import { PortfolioReviewPage, RevisionCategoryPage } from './pages/PortfolioReviewPage'
 import { CategoryValidationPage, ValidationCategoryPage } from './pages/CategoryValidationPage'
 import { BriefingFormPage, BriefingPage } from './pages/BriefingPage'
+import { AdminPanelPage } from './pages/AdminPanelPage'
 import { ForumPage } from './pages/ForumPage'
 import { MapPage } from './pages/MapPage'
 import { CategoryPage } from './pages/CategoryPage'
@@ -38,6 +39,7 @@ export default function App() {
                 <Route path="validacao/:category" element={<ValidationCategoryPage />} />
                 <Route path="briefing" element={<BriefingPage />} />
                 <Route path="briefing/:skuId" element={<BriefingFormPage />} />
+                <Route path="admin" element={<AdminPanelPage />} />
                 <Route path="riscos" element={<RiskDecisionPage />} />
                 <Route path="fila-sku" element={<Navigate to="/riscos" replace />} />
                 <Route path="governanca" element={<ForumPage />} />

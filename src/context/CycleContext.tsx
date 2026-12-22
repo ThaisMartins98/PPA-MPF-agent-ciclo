@@ -56,6 +56,16 @@ export type SkuCycleDecision = {
   categoryReason?: string
 }
 
+export const LAUNCH_YEARS = ['2027', '2028', '2029'] as const
+export type LaunchYear = (typeof LAUNCH_YEARS)[number]
+
+export type AdminConfig = {
+  totalPortfolioTarget: number
+  totalPlannedLaunchesByYear: Record<LaunchYear, number>
+  categoryTargets: Record<string, number>
+  categoryLaunchesByYear: Record<string, Record<LaunchYear, number>>
+}
+
 export const cycleCategories = [...new Set(skus.map((s) => s.category))].sort((a, b) =>
   a.localeCompare(b, 'pt-BR'),
 )
@@ -95,6 +105,36 @@ function buildInitialDecisions(): Record<string, SkuCycleDecision> {
   return {}
 }
 
+export function buildDefaultAdminConfig(): AdminConfig {
+  const categoryTargets: Record<string, number> = {}
+  const categoryLaunchesByYear: Record<string, Record<LaunchYear, number>> = {}
+  let sumTargets = 0
+  const sumByYear: Record<LaunchYear, number> = { '2027': 0, '2028': 0, '2029': 0 }
+
+  cycleCategories.forEach((cat) => {
+    const catSkus = skus.filter((s) => s.category === cat)
+    const suggested =
+      catSkus.length - catSkus.filter((s) => recommendedCycleAction(s) === 'Desativar').length
+    const baseYear = Math.max(2, Math.round(catSkus.length * 0.15))
+    const byYear: Record<LaunchYear, number> = {
+      '2027': baseYear,
+      '2028': baseYear,
+      '2029': Math.max(2, baseYear - 1),
+    }
+    categoryTargets[cat] = suggested
+    categoryLaunchesByYear[cat] = byYear
+    sumTargets += suggested
+    for (const y of LAUNCH_YEARS) sumByYear[y] += byYear[y]
+  })
+
+  return {
+    totalPortfolioTarget: sumTargets,
+    totalPlannedLaunchesByYear: sumByYear,
+    categoryTargets,
+    categoryLaunchesByYear,
+  }
+}
+
 const DEFAULT_DECISION: SkuCycleDecision = {
   portfolioStatus: 'pending',
   categoryStatus: 'pending',
@@ -128,6 +168,9 @@ type CycleContextValue = {
   openBriefing: (skuId: string) => void
   /** Indica se o SKU está em abertura de briefing (ações bloqueadas em Revisão e Validação). */
   isInBriefingOpening: (sku: Sku) => boolean
+  /** Parâmetros do Painel administrativo (targets e lançamentos 3 anos). */
+  adminConfig: AdminConfig
+  updateAdminConfig: (next: AdminConfig) => void
 }
 
 const CycleContext = createContext<CycleContextValue | null>(null)
@@ -140,6 +183,7 @@ export function CycleProvider({ children }: { children: ReactNode }) {
     buildInitialDecisions,
   )
   const [briefingOpenedAt, setBriefingOpenedAt] = useState<Record<string, string>>({})
+  const [adminConfig, setAdminConfig] = useState<AdminConfig>(buildDefaultAdminConfig)
 
   const getCategoryState = useCallback(
     (category: string): CategoryCycleState =>
@@ -403,6 +447,10 @@ export function CycleProvider({ children }: { children: ReactNode }) {
     [briefingOpenedAt, categoryStates, validationEffectiveAction],
   )
 
+  const updateAdminConfig = useCallback((next: AdminConfig) => {
+    setAdminConfig(next)
+  }, [])
+
   const value = useMemo<CycleContextValue>(
     () => ({
       categoryStates,
@@ -422,6 +470,8 @@ export function CycleProvider({ children }: { children: ReactNode }) {
       briefingOpenedAt,
       openBriefing,
       isInBriefingOpening,
+      adminConfig,
+      updateAdminConfig,
     }),
     [
       categoryStates,
@@ -441,6 +491,8 @@ export function CycleProvider({ children }: { children: ReactNode }) {
       briefingOpenedAt,
       openBriefing,
       isInBriefingOpening,
+      adminConfig,
+      updateAdminConfig,
     ],
   )
 

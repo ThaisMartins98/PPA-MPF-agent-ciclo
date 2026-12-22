@@ -121,10 +121,10 @@ export function GportSideNav({ open, mode, onClose }: Props) {
             {saudeOpen ? (
               <div className="gport-side-sub">
                 <NavLink to="/" end onClick={onClose}>
-                  Diagnóstico
+                  Diagnóstico ativo
                 </NavLink>
                 <NavLink to="/mpf/projecao" onClick={onClose}>
-                  Projeção
+                  Projeção futura
                 </NavLink>
                 <NavLink to="/revisao" onClick={onClose}>
                   Revisão
@@ -162,10 +162,10 @@ export function GportSideNav({ open, mode, onClose }: Props) {
             ) : null}
           </div>
 
-          <span className="gport-side-item is-muted">
+          <NavLink to="/admin" className="gport-side-item" onClick={onClose}>
             <img src={iconPin} alt="" width={24} height={24} />
-            <span>Backoffice</span>
-          </span>
+            <span>Painel administrativo</span>
+          </NavLink>
         </nav>
       </aside>
     </div>

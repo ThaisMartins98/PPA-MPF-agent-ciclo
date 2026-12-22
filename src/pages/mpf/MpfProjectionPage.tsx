@@ -100,6 +100,10 @@ export function MpfProjectionPage() {
         </FloraTypography>
       </div>
 
+      <div className="proj-filter-bar">
+        <FilterBar />
+      </div>
+
       <section className="gport-kpi-grid gport-kpi-grid--4" aria-label="Resumo da projeção">
         <article className="gport-kpi">
           <span className="gport-kpi-accent" aria-hidden />
@@ -142,10 +146,6 @@ export function MpfProjectionPage() {
       </section>
 
       <PortfolioProjectionCharts scale={scale} scopeLabel={scopeLabel} />
-
-      <div className="proj-filter-bar">
-        <FilterBar />
-      </div>
 
       <FloraCard className="stack-sm">
         <FloraSectionHead
