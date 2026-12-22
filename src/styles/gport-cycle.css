@@ -690,6 +690,117 @@
   gap: var(--flora-spacing-12);
 }
 
+/* Gráfico Papel estratégico (Diagnóstico) */
+.role-chart-legend {
+  display: flex;
+  align-items: center;
+  gap: var(--flora-spacing-16);
+  margin: var(--flora-spacing-4) 0 var(--flora-spacing-8);
+  font-size: 0.75rem;
+  color: var(--flora-color-typography-secondary);
+}
+
+.role-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.role-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 7px;
+  border-radius: 2px;
+}
+
+.role-swatch--sku,
+.role-bar-fill--sku {
+  background: color-mix(in srgb, var(--flora-color-action-primary) 35%, #ffffff);
+}
+
+.role-swatch--gmv,
+.role-bar-fill--gmv {
+  background: var(--flora-color-action-primary);
+}
+
+.role-chart-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.role-chart-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.05fr) 1.35fr;
+  align-items: center;
+  gap: var(--flora-spacing-12);
+  padding: 8px 0;
+  border-top: 1px solid var(--flora-color-border-primary);
+}
+
+.role-chart-row:first-child {
+  border-top: 0;
+}
+
+.role-chart-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--flora-color-typography-primary);
+}
+
+.role-chart-count {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--flora-color-container-solid-tertiary);
+  color: var(--flora-color-typography-secondary);
+}
+
+.role-chart-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.role-bar-line {
+  display: grid;
+  grid-template-columns: 1fr 44px;
+  align-items: center;
+  gap: 8px;
+}
+
+.role-bar-track {
+  display: block;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--flora-color-container-solid-secondary);
+  overflow: hidden;
+}
+
+.role-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.role-bar-val {
+  font-style: normal;
+  font-size: 0.72rem;
+  text-align: right;
+  color: var(--flora-color-typography-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.role-bar-val--gmv {
+  font-weight: 700;
+  color: var(--flora-color-typography-primary);
+}
+
 .admin-cell-input:focus {
   outline: 2px solid color-mix(in srgb, var(--flora-color-action-primary) 30%, transparent);
   border-color: var(--flora-color-action-primary);

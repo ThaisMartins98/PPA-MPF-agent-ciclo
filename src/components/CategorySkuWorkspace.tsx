@@ -28,6 +28,7 @@ import {
 } from '../context/CycleContext'
 import { buildDeactivationImpact } from '../data/deactivationImpact'
 import { familyOf, skus, type HealthClass } from '../data/mock'
+import { strategicRoleMeta, strategicRoleOf } from '../data/strategicRole'
 
 type Mode = 'review' | 'validation'
 type TargetChoice = '' | 'suggested' | 'custom'
@@ -967,6 +968,7 @@ export function CategorySkuWorkspace({
                   <th>SKU</th>
                   <th>ID do SKU</th>
                   <th>Saúde</th>
+                  <th>Papel estratégico</th>
                   <th className="col-num">GMV</th>
                   {mode === 'review' ? (
                     <>
@@ -1070,6 +1072,14 @@ export function CategorySkuWorkspace({
                             </svg>
                           </button>
                         </div>
+                      </td>
+                      <td className="col-nowrap">
+                        {(() => {
+                          const role = strategicRoleOf(sku)
+                          return (
+                            <FloraTag tone={strategicRoleMeta[role].tone}>{role}</FloraTag>
+                          )
+                        })()}
                       </td>
                       <td className="col-num">{formatMm(sku.gmv)}</td>
                       {mode === 'review' ? (

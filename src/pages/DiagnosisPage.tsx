@@ -12,6 +12,10 @@ import { FloraSectionHead } from '../components/dsgb/FloraSectionHead'
 import { FloraButtonLink } from '../components/dsgb/FloraButtonLink'
 import { RecorteEmpty } from '../components/RecorteEmpty'
 import { workingDayInsights } from '../data/ppaJourney'
+import {
+  STRATEGIC_ROLE_ORDER,
+  strategicRoleOf,
+} from '../data/strategicRole'
 
 const healthOrder: HealthClass[] = [
   'Exponencial',
@@ -88,6 +92,16 @@ export function DiagnosisPage() {
     l,
     n: list.filter((s) => s.lifecycleStage === l).length,
   }))
+  const roleMix = STRATEGIC_ROLE_ORDER.map((role) => {
+    const items = list.filter((s) => strategicRoleOf(s) === role)
+    const roleGmv = items.reduce((acc, s) => acc + s.gmv, 0)
+    return {
+      role,
+      n: items.length,
+      pctSkus: total > 0 ? (items.length / total) * 100 : 0,
+      pctGmv: gmv > 0 ? (roleGmv / gmv) * 100 : 0,
+    }
+  })
 
   const indicators = [
     {
@@ -164,49 +178,108 @@ export function DiagnosisPage() {
             })}
           </section>
 
-          <FloraCard>
-            <FloraSectionHead
-              title="Mix de saúde"
-              description={
-                healthFocus
-                  ? `Destaque: ${healthFocus}. Clique de novo para ver todas as classes.`
-                  : 'Composição do recorte por classe. Clique numa classe para destacá-la.'
-              }
-            />
-            <div className="gport-stack" aria-hidden>
-              {healthMix.map(({ h, n }) => (
-                <span
-                  key={h}
-                  className={healthFill[h]}
-                  style={{ width: `${pct(n, total)}%` }}
-                  title={`${h}: ${n}`}
-                />
-              ))}
-            </div>
-            <ul className="dx-mix">
-              {healthMix.map(({ h, n }) => {
-                const share = pct(n, total)
-                const dimmed = healthFocus != null && healthFocus !== h
-                return (
-                  <li key={h}>
-                    <button
-                      type="button"
-                      className={`dx-mix-row ${dimmed ? 'is-dim' : ''} ${healthFocus === h ? 'is-on' : ''}`}
-                      onClick={() => setHealthFocus((prev) => (prev === h ? null : h))}
-                    >
-                      <span>{h}</span>
-                      <span className="bar-track">
-                        <i className={healthFill[h]} style={{ width: `${share}%` }} />
-                      </span>
-                      <em>
-                        {n} · {share}%
-                      </em>
-                    </button>
+          <div className="dx-compose-grid">
+            <FloraCard>
+              <FloraSectionHead
+                title="Mix de saúde"
+                description={
+                  healthFocus
+                    ? `Destaque: ${healthFocus}. Clique de novo para ver todas as classes.`
+                    : 'Composição do recorte por classe. Clique numa classe para destacá-la.'
+                }
+              />
+              <div className="gport-stack" aria-hidden>
+                {healthMix.map(({ h, n }) => (
+                  <span
+                    key={h}
+                    className={healthFill[h]}
+                    style={{ width: `${pct(n, total)}%` }}
+                    title={`${h}: ${n}`}
+                  />
+                ))}
+              </div>
+              <ul className="dx-mix">
+                {healthMix.map(({ h, n }) => {
+                  const share = pct(n, total)
+                  const dimmed = healthFocus != null && healthFocus !== h
+                  return (
+                    <li key={h}>
+                      <button
+                        type="button"
+                        className={`dx-mix-row ${dimmed ? 'is-dim' : ''} ${healthFocus === h ? 'is-on' : ''}`}
+                        onClick={() => setHealthFocus((prev) => (prev === h ? null : h))}
+                      >
+                        <span>{h}</span>
+                        <span className="bar-track">
+                          <i className={healthFill[h]} style={{ width: `${share}%` }} />
+                        </span>
+                        <em>
+                          {n} · {share}%
+                        </em>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </FloraCard>
+
+            <FloraCard>
+              <FloraSectionHead
+                title="Papel estratégico"
+                description="Participação por papel no recorte (% dos produtos vs. % do GMV)."
+              />
+              <div className="role-chart-legend" aria-hidden>
+                <span>
+                  <i className="role-swatch role-swatch--sku" /> % dos produtos
+                </span>
+                <span>
+                  <i className="role-swatch role-swatch--gmv" /> % do GMV
+                </span>
+              </div>
+              <ul className="role-chart-list">
+                {roleMix.map(({ role, n, pctSkus, pctGmv }) => (
+                  <li key={role} className="role-chart-row">
+                    <div className="role-chart-label">
+                      <strong>{role}</strong>
+                      <span className="role-chart-count">{n}</span>
+                    </div>
+                    <div className="role-chart-bars">
+                      <div className="role-bar-line">
+                        <span className="role-bar-track">
+                          <i
+                            className="role-bar-fill role-bar-fill--sku"
+                            style={{ width: `${Math.min(100, pctSkus)}%` }}
+                          />
+                        </span>
+                        <em className="role-bar-val">
+                          {pctSkus.toLocaleString('pt-BR', {
+                            minimumFractionDigits: 1,
+                            maximumFractionDigits: 1,
+                          })}
+                          %
+                        </em>
+                      </div>
+                      <div className="role-bar-line">
+                        <span className="role-bar-track">
+                          <i
+                            className="role-bar-fill role-bar-fill--gmv"
+                            style={{ width: `${Math.min(100, pctGmv)}%` }}
+                          />
+                        </span>
+                        <em className="role-bar-val role-bar-val--gmv">
+                          {pctGmv.toLocaleString('pt-BR', {
+                            minimumFractionDigits: 1,
+                            maximumFractionDigits: 1,
+                          })}
+                          %
+                        </em>
+                      </div>
+                    </div>
                   </li>
-                )
-              })}
-            </ul>
-          </FloraCard>
+                ))}
+              </ul>
+            </FloraCard>
+          </div>
 
           <div className="dx-compose-grid">
             <FloraCard>
