@@ -19,7 +19,13 @@ const formatMm2 = (v: number) =>
   `R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MM`
 
 export function MpfProjectionPage() {
-  const { validationEffectiveAction, getCategoryState, getDecision } = useCycle()
+  const {
+    validationEffectiveAction,
+    getCategoryState,
+    getDecision,
+    briefingOpenedAt,
+    isInBriefingOpening,
+  } = useCycle()
   const { filteredSkus, filters, hasActiveFilters } = usePortfolioFilters()
   const scale = skus.length > 0 ? filteredSkus.length / skus.length : 1
   const scopeLabel = !hasActiveFilters
@@ -74,7 +80,10 @@ export function MpfProjectionPage() {
     const state = getCategoryState(category)
     const sku = stats.outSkus.find((s) => s.id === skuId)
     const d = sku ? getDecision(sku) : null
-    if (state.validationStatus === 'sent') return { label: 'Enviado para briefing', tone: 'positive' as const }
+    if (briefingOpenedAt[skuId]) return { label: 'Briefing aberto', tone: 'positive' as const }
+    if (sku && isInBriefingOpening(sku)) {
+      return { label: 'Em abertura de briefing', tone: 'info' as const }
+    }
     if (state.reviewStatus === 'sent') return { label: 'Em validação', tone: 'warning' as const }
     if (d && d.portfolioStatus !== 'pending') return { label: 'Em revisão', tone: 'info' as const }
     return { label: 'Recomendação do modelo', tone: 'neutral' as const }

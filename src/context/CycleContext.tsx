@@ -62,6 +62,18 @@ export const cycleCategories = [...new Set(skus.map((s) => s.category))].sort((a
 
 const skuById = new Map(skus.map((s) => [s.id, s]))
 
+/** SKUs que já entram no ciclo com abertura de briefing em andamento (bloqueados em Revisão/Validação). */
+const INITIAL_BRIEFING_OPENING_IDS: ReadonlySet<string> = (() => {
+  const ids = new Set<string>()
+  for (const cat of cycleCategories) {
+    const out = skus
+      .filter((s) => s.category === cat && recommendedCycleAction(s) === 'Desativar')
+      .slice(0, 2)
+    for (const s of out) ids.add(s.id)
+  }
+  return ids
+})()
+
 function buildInitialCategories(): Record<string, CategoryCycleState> {
   const out: Record<string, CategoryCycleState> = {}
   cycleCategories.forEach((cat) => {
@@ -111,6 +123,11 @@ type CycleContextValue = {
 
   /** SKUs disponíveis no Módulo 4: Briefing (categorias enviadas para briefing com ação final Desativar). */
   briefingPendingSkus: Sku[]
+  /** SKUs cujo briefing já foi aberto (formulário acessado), por data ISO de abertura. */
+  briefingOpenedAt: Record<string, string>
+  openBriefing: (skuId: string) => void
+  /** Indica se o SKU está em abertura de briefing (ações bloqueadas em Revisão e Validação). */
+  isInBriefingOpening: (sku: Sku) => boolean
 }
 
 const CycleContext = createContext<CycleContextValue | null>(null)
@@ -122,6 +139,7 @@ export function CycleProvider({ children }: { children: ReactNode }) {
   const [decisions, setDecisions] = useState<Record<string, SkuCycleDecision>>(
     buildInitialDecisions,
   )
+  const [briefingOpenedAt, setBriefingOpenedAt] = useState<Record<string, string>>({})
 
   const getCategoryState = useCallback(
     (category: string): CategoryCycleState =>
@@ -367,6 +385,24 @@ export function CycleProvider({ children }: { children: ReactNode }) {
     [categoryStates, validationEffectiveAction],
   )
 
+  const openBriefing = useCallback((skuId: string) => {
+    setBriefingOpenedAt((prev) =>
+      prev[skuId] ? prev : { ...prev, [skuId]: new Date().toISOString() },
+    )
+  }, [])
+
+  const isInBriefingOpening = useCallback(
+    (sku: Sku): boolean => {
+      if (briefingOpenedAt[sku.id]) return false
+      if (INITIAL_BRIEFING_OPENING_IDS.has(sku.id)) return true
+      return (
+        categoryStates[sku.category]?.validationStatus === 'sent' &&
+        validationEffectiveAction(sku) === 'Desativar'
+      )
+    },
+    [briefingOpenedAt, categoryStates, validationEffectiveAction],
+  )
+
   const value = useMemo<CycleContextValue>(
     () => ({
       categoryStates,
@@ -383,6 +419,9 @@ export function CycleProvider({ children }: { children: ReactNode }) {
       categoryReset,
       sendCategoryToBriefing,
       briefingPendingSkus,
+      briefingOpenedAt,
+      openBriefing,
+      isInBriefingOpening,
     }),
     [
       categoryStates,
@@ -399,6 +438,9 @@ export function CycleProvider({ children }: { children: ReactNode }) {
       categoryReset,
       sendCategoryToBriefing,
       briefingPendingSkus,
+      briefingOpenedAt,
+      openBriefing,
+      isInBriefingOpening,
     ],
   )
 

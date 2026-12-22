@@ -72,6 +72,7 @@ export function CategorySkuWorkspace({
     categorySuggest,
     categoryReset,
     sendCategoryToBriefing,
+    isInBriefingOpening,
   } = useCycle()
 
   const catState = getCategoryState(category)
@@ -310,9 +311,13 @@ export function CategorySkuWorkspace({
   }, [filtered, getDecision, mode])
 
   const shown = filtered
-  const shownIds = useMemo(() => shown.map((s) => s.id), [shown])
-  const selectedInView = shownIds.filter((id) => selectedIds.has(id))
-  const allShownSelected = shown.length > 0 && selectedInView.length === shown.length
+  const selectableShownIds = useMemo(
+    () => shown.filter((s) => !isInBriefingOpening(s)).map((s) => s.id),
+    [shown, isInBriefingOpening],
+  )
+  const selectedInView = selectableShownIds.filter((id) => selectedIds.has(id))
+  const allShownSelected =
+    selectableShownIds.length > 0 && selectedInView.length === selectableShownIds.length
 
   function toggleOne(id: string) {
     setSelectedIds((prev) => {
@@ -327,9 +332,9 @@ export function CategorySkuWorkspace({
     setSelectedIds((prev) => {
       const next = new Set(prev)
       if (allShownSelected) {
-        for (const id of shownIds) next.delete(id)
+        for (const id of selectableShownIds) next.delete(id)
       } else {
-        for (const id of shownIds) next.add(id)
+        for (const id of selectableShownIds) next.add(id)
       }
       return next
     })
@@ -916,7 +921,8 @@ export function CategorySkuWorkspace({
                     mode === 'review' ? reco : (d.portfolioAction ?? reco)
                   const otherActions = CYCLE_ACTIONS.filter((a) => a !== baselineAction)
                   const imp = impactMap.get(sku.id)
-                  const checked = selectedIds.has(sku.id)
+                  const isBriefingLocked = isInBriefingOpening(sku)
+                  const checked = !isBriefingLocked && selectedIds.has(sku.id)
                   const isAccepted =
                     mode === 'review'
                       ? d.portfolioStatus === 'approved'
@@ -942,7 +948,10 @@ export function CategorySkuWorkspace({
                           <FloraCheckbox
                             aria-label={`Selecionar ${sku.name}`}
                             checked={checked}
-                            onChange={() => toggleOne(sku.id)}
+                            disabled={isBriefingLocked}
+                            onChange={() => {
+                              if (!isBriefingLocked) toggleOne(sku.id)
+                            }}
                           />
                         </td>
                       ) : null}
@@ -954,6 +963,11 @@ export function CategorySkuWorkspace({
                             <span className="muted tiny">
                               {sku.brand} · {familyOf(sku)}
                             </span>
+                            {isBriefingLocked ? (
+                              <div style={{ marginTop: 4 }}>
+                                <FloraTag tone="info">Em abertura de briefing</FloraTag>
+                              </div>
+                            ) : null}
                           </div>
                         </div>
                       </td>
@@ -1031,6 +1045,12 @@ export function CategorySkuWorkspace({
                               <FloraButton
                                 variant={isAccepted ? 'primary' : 'secondary'}
                                 size="sm"
+                                disabled={isBriefingLocked}
+                                title={
+                                  isBriefingLocked
+                                    ? 'Ações bloqueadas: SKU em abertura de briefing'
+                                    : undefined
+                                }
                                 aria-pressed={isAccepted}
                                 onClick={() =>
                                   isAccepted ? resetIds([sku.id]) : approveIds([sku.id])
@@ -1042,6 +1062,12 @@ export function CategorySkuWorkspace({
                                 aria-label={`Alterar recomendação de ${sku.name}`}
                                 className="flora-select cycle-inline-select"
                                 value={dropdownValue}
+                                disabled={isBriefingLocked}
+                                title={
+                                  isBriefingLocked
+                                    ? 'Ações bloqueadas: SKU em abertura de briefing'
+                                    : undefined
+                                }
                                 onChange={(e) => {
                                   const val = e.target.value
                                   if (!val) {

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import iconSearch from '../assets/gport/icon-search.svg'
 import { FloraAlert } from '../components/dsgb/FloraAlert'
@@ -168,7 +168,12 @@ export function BriefingPage() {
 export function BriefingFormPage() {
   const navigate = useNavigate()
   const { skuId } = useParams()
+  const { openBriefing } = useCycle()
   const sku = skuId ? getSku(decodeURIComponent(skuId)) : undefined
+
+  useEffect(() => {
+    if (sku) openBriefing(sku.id)
+  }, [sku, openBriefing])
 
   if (!sku) {
     return (
