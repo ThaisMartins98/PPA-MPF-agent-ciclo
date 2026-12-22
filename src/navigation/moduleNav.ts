@@ -263,6 +263,7 @@ export function pathShowsPortfolioFilters(pathname: string): boolean {
     pathname.startsWith('/revisao') ||
     pathname.startsWith('/validacao') ||
     pathname.startsWith('/briefing') ||
+    pathname.startsWith('/admin') ||
     pathname.startsWith('/mpf/projecao')
   ) {
     return false
