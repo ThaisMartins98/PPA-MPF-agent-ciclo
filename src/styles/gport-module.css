@@ -1,0 +1,1014 @@
+/* GPORT · módulo Saúde de Portfólio (PPA/MPF) + primitivos Flora */
+
+.skip-links {
+  position: absolute;
+  left: var(--flora-spacing-16);
+  top: var(--flora-spacing-8);
+  z-index: 2000;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--flora-spacing-8);
+}
+
+.skip-links a {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-links a:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: var(--flora-spacing-8) var(--flora-spacing-16);
+  clip: auto;
+  overflow: visible;
+  border-radius: var(--flora-border-radius-8);
+  background: var(--flora-color-container-solid-primary);
+  color: var(--flora-color-brand-primary);
+  font-weight: 600;
+  box-shadow: var(--flora-shadow-elevated);
+  text-decoration: none;
+}
+
+.shell.is-sidebar-collapsed .shell-body {
+  grid-template-columns: 56px 1fr;
+}
+
+.shell.is-sidebar-collapsed .sidebar {
+  padding-inline: var(--flora-spacing-8);
+}
+
+.shell.is-sidebar-collapsed .nav-link-text,
+.shell.is-sidebar-collapsed .sidebar-label,
+.shell.is-sidebar-collapsed .sidebar-foot,
+.shell.is-sidebar-collapsed .module-context-blurb {
+  display: none;
+}
+
+.shell.is-sidebar-collapsed .nav-link {
+  justify-content: center;
+  padding-inline: var(--flora-spacing-8);
+}
+
+.gport-header {
+  height: 56px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.gport-header .proto-badge.flora-tag {
+  margin-left: 0.15rem;
+  text-transform: none;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: rgba(255, 188, 130, 0.22);
+  color: #ffbc82;
+  border: 1px solid rgba(255, 188, 130, 0.35);
+}
+
+.gport-module-trail {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-left: var(--flora-spacing-8);
+  line-height: 1.15;
+}
+
+.gport-module-trail strong {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.gport-module-trail span {
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.65);
+  font-weight: 500;
+}
+
+.module-context-blurb {
+  margin: 0 0.5rem 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--flora-border-radius-8);
+  background: var(--flora-color-container-solid-tertiary);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--flora-color-typography-secondary);
+}
+
+.module-context-blurb p {
+  margin: 0;
+}
+
+.nav-group + .nav-group {
+  margin-top: 0.25rem;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nav-link-hint {
+  display: none;
+}
+
+.nav-link:hover .nav-link-hint,
+.nav-link:focus-visible .nav-link-hint {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 400;
+  color: var(--flora-color-typography-disabled);
+}
+
+.page-header--dsgb .eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--flora-color-action-primary);
+}
+
+.page-header--dsgb .page-title {
+  margin-top: var(--flora-spacing-4);
+}
+
+.page-header--dsgb .lede {
+  margin-top: var(--flora-spacing-8);
+  max-width: 52rem;
+  color: var(--flora-color-typography-secondary);
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--flora-spacing-8);
+  align-items: flex-start;
+}
+
+.page-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--flora-spacing-8);
+  margin-top: var(--flora-spacing-16);
+}
+
+.page-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--flora-spacing-12);
+  padding-bottom: var(--flora-spacing-8);
+}
+
+.system-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--flora-spacing-8);
+  padding: var(--flora-spacing-8) var(--flora-spacing-16);
+  background: var(--flora-color-container-solid-primary);
+  border: 1px solid var(--flora-color-border-subtle);
+  border-radius: var(--flora-border-radius-8);
+}
+
+.system-status-text {
+  font-size: 0.8rem;
+  color: var(--flora-color-typography-secondary);
+}
+
+.system-status-sep {
+  margin: 0 0.35rem;
+  opacity: 0.5;
+}
+
+/* —— Flora primitives —— */
+.flora-typography {
+  margin: 0;
+  font-family: var(--flora-typography-font-family-primary);
+  color: var(--flora-color-typography-primary);
+}
+
+.flora-typography--display {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.flora-typography--heading {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.flora-typography--title {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.flora-typography--body {
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.flora-typography--caption,
+.flora-typography--label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--flora-color-typography-secondary);
+}
+
+.flora-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border-radius: var(--flora-border-radius-8);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.flora-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.flora-button--sm {
+  min-height: 32px;
+  padding: 0 0.65rem;
+  font-size: 0.78rem;
+}
+
+.flora-button--md {
+  min-height: 40px;
+  padding: 0 1rem;
+  font-size: 0.875rem;
+}
+
+.flora-button--primary {
+  background: var(--flora-color-action-primary);
+  color: var(--flora-color-typography-on-brand);
+}
+
+.flora-button--primary:hover:not(:disabled) {
+  background: var(--flora-color-action-primary-hover);
+}
+
+.flora-button--secondary {
+  background: var(--flora-color-container-solid-primary);
+  border-color: var(--flora-color-action-primary);
+  color: var(--flora-color-action-primary);
+}
+
+.flora-button--secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--flora-color-action-primary) 6%, var(--flora-color-container-solid-primary));
+}
+
+.flora-button--ghost {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--flora-color-typography-on-brand);
+  border-color: transparent;
+}
+
+.flora-button--neutral {
+  background: var(--flora-color-container-solid-tertiary);
+  color: var(--flora-color-typography-primary);
+  border-color: var(--flora-color-border-subtle);
+}
+
+.flora-button--neutral:hover:not(:disabled) {
+  background: var(--flora-color-container-solid-secondary);
+}
+
+.flora-button--ghost {
+  background: transparent;
+  border-color: var(--flora-color-border-strong);
+  color: var(--flora-color-typography-primary);
+}
+
+.flora-button--ghost:hover:not(:disabled) {
+  background: var(--flora-color-container-solid-tertiary);
+}
+
+a.flora-button {
+  text-decoration: none;
+  display: inline-flex;
+}
+
+.gport-header .icon-btn.flora-button {
+  width: 36px;
+  min-width: 36px;
+  padding: 0;
+}
+
+.flora-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--flora-border-radius-pill);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.flora-tag--neutral {
+  background: var(--flora-color-container-solid-tertiary);
+  color: var(--flora-color-typography-secondary);
+}
+
+.flora-tag--info {
+  background: rgba(30, 107, 255, 0.12);
+  color: var(--flora-color-action-primary);
+}
+
+.flora-tag--warning {
+  background: rgba(217, 119, 6, 0.12);
+  color: var(--flora-color-feedback-warning);
+}
+
+.flora-tag--positive {
+  background: rgba(21, 121, 38, 0.12);
+  color: var(--flora-color-feedback-positive);
+}
+
+.flora-tag--negative {
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--flora-color-feedback-negative);
+}
+
+.flora-select-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--flora-spacing-4);
+  min-width: 0;
+}
+
+.flora-select-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--flora-color-typography-disabled);
+}
+
+.flora-select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--flora-spacing-12);
+  border: 1px solid var(--flora-color-border-strong);
+  border-radius: var(--flora-border-radius-8);
+  background: var(--flora-color-container-solid-primary);
+  color: var(--flora-color-typography-primary);
+  font-size: 0.875rem;
+}
+
+.flora-select:focus {
+  outline: 2px solid rgba(30, 107, 255, 0.25);
+  border-color: var(--flora-color-action-primary);
+}
+
+.flora-select-hint {
+  font-size: 0.68rem;
+  color: var(--flora-color-typography-disabled);
+}
+
+.filter-grid--dsgb {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--flora-spacing-12);
+}
+
+.filter-field-grow--dsgb {
+  grid-column: span 1;
+}
+
+.module-help-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  padding: var(--flora-spacing-24);
+  background: rgba(1, 30, 56, 0.45);
+}
+
+.module-help-panel {
+  width: min(480px, 100%);
+  max-height: min(80vh, 560px);
+  overflow: auto;
+  padding: var(--flora-spacing-24);
+  border-radius: var(--flora-border-radius-8);
+  background: var(--flora-color-container-solid-primary);
+  box-shadow: var(--flora-shadow-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: var(--flora-spacing-12);
+}
+
+.module-help-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--flora-spacing-16);
+}
+
+.module-help-foot {
+  margin-top: var(--flora-spacing-8);
+}
+
+/* —— FloraMultiSelect —— */
+.flora-multiselect {
+  position: relative;
+}
+
+.flora-multiselect-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--flora-spacing-8);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.flora-multiselect-trigger[data-empty='true'] {
+  color: var(--flora-color-typography-secondary);
+}
+
+.flora-multiselect-caret {
+  color: var(--flora-color-action-primary);
+  font-size: 0.8rem;
+}
+
+.flora-multiselect-panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 10;
+  display: grid;
+  gap: var(--flora-spacing-12);
+  max-height: 260px;
+  margin-top: var(--flora-spacing-4);
+  padding: var(--flora-spacing-12);
+  overflow-y: auto;
+  border: 1px solid var(--flora-color-border-strong);
+  border-radius: var(--flora-border-radius-8);
+  background: var(--flora-color-container-solid-primary);
+  box-shadow: var(--flora-shadow-elevated);
+}
+
+.flora-multiselect-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--flora-spacing-8);
+  margin: var(--flora-spacing-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flora-multiselect-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--flora-spacing-4);
+  padding: 2px var(--flora-spacing-8);
+  border: 1px solid var(--flora-color-action-primary);
+  border-radius: var(--flora-border-radius-pill);
+  background: #d6e4ff;
+  color: var(--flora-color-action-primary);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* —— FloraModal (padrão GPORT: título leve, corpo, rodapé com ações) —— */
+.flora-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  padding: var(--flora-spacing-24);
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.flora-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  max-height: min(94vh, 1000px);
+  overflow: hidden;
+  border-radius: var(--flora-border-radius-8);
+  background: var(--flora-color-container-solid-primary);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3);
+  font-family: var(--flora-typography-font-family-primary);
+  color: var(--flora-color-typography-primary);
+}
+
+.flora-modal--lg {
+  width: min(860px, 100%);
+}
+
+.flora-modal--xl {
+  width: min(1280px, 100%);
+  height: min(94vh, 1000px);
+}
+
+.flora-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--flora-spacing-16);
+  padding: var(--flora-spacing-24) var(--flora-spacing-24) var(--flora-spacing-12);
+}
+
+.flora-modal-heading {
+  display: grid;
+  gap: var(--flora-spacing-4);
+  min-width: 0;
+}
+
+.flora-modal-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--flora-color-action-primary);
+}
+
+.flora-modal-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.flora-modal-close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--flora-border-radius-4);
+  background: transparent;
+  color: var(--flora-color-typography-secondary);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.flora-modal-close:hover {
+  background: var(--flora-color-container-solid-tertiary);
+  color: var(--flora-color-typography-primary);
+}
+
+.flora-modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--flora-spacing-8) var(--flora-spacing-24) var(--flora-spacing-24);
+  background: var(--flora-color-container-solid-secondary);
+}
+
+.flora-modal--md .flora-modal-body {
+  background: var(--flora-color-container-solid-primary);
+}
+
+.flora-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--flora-spacing-12);
+  padding: var(--flora-spacing-12) var(--flora-spacing-24);
+  border-top: 1px solid var(--flora-color-border-subtle);
+  background: var(--flora-color-container-solid-primary);
+}
+
+/* —— FloraTabs (abas sublinhadas GPORT) —— */
+.flora-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--flora-spacing-24);
+  border-bottom: 1px solid var(--flora-color-border-strong);
+}
+
+.flora-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--flora-spacing-8);
+  margin-bottom: -1px;
+  padding: var(--flora-spacing-8) 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--flora-color-typography-primary);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.flora-tab:hover {
+  color: var(--flora-color-action-primary);
+}
+
+.flora-tab.is-active {
+  border-bottom-color: var(--flora-color-action-primary);
+  color: var(--flora-color-action-primary);
+  font-weight: 600;
+}
+
+.flora-tab:focus-visible {
+  outline: 2px solid var(--flora-color-action-primary);
+  outline-offset: 2px;
+}
+
+.flora-tab-count {
+  padding: 0 var(--flora-spacing-8);
+  border-radius: var(--flora-border-radius-pill);
+  background: var(--flora-color-container-solid-tertiary);
+  color: var(--flora-color-typography-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* Variante em pílulas: ativo azul cheio, inativo branco com borda */
+.flora-tabs--pills {
+  gap: var(--flora-spacing-8);
+  border-bottom: 0;
+}
+
+.flora-tabs--pills .flora-tab {
+  min-height: 32px;
+  margin-bottom: 0;
+  padding: 0 0.65rem;
+  border: 1px solid var(--flora-color-border-strong);
+  border-radius: var(--flora-border-radius-8);
+  background: var(--flora-color-container-solid-primary);
+  color: var(--flora-color-typography-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.flora-tabs--pills .flora-tab:hover {
+  background: var(--flora-color-container-solid-tertiary);
+  color: var(--flora-color-typography-primary);
+}
+
+.flora-tabs--pills .flora-tab.is-active,
+.flora-tabs--pills .flora-tab.is-active:hover {
+  border-color: var(--flora-color-action-primary);
+  background: var(--flora-color-action-primary);
+  color: var(--flora-color-typography-on-brand);
+}
+
+/* —— FloraAlert (banner informativo GPORT) —— */
+.flora-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--flora-spacing-12);
+  padding: var(--flora-spacing-12) var(--flora-spacing-16);
+  border: 1px solid var(--flora-alert-border);
+  border-radius: var(--flora-border-radius-4);
+  background: var(--flora-alert-bg);
+  color: var(--flora-alert-fg);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.flora-alert--info {
+  --flora-alert-fg: #00588f;
+  --flora-alert-bg: #d6efff;
+  --flora-alert-border: #8fcdf5;
+  --flora-alert-icon: #0a7bc4;
+}
+
+.flora-alert--positive {
+  --flora-alert-fg: #0f5c1c;
+  --flora-alert-bg: #dff4e3;
+  --flora-alert-border: #9fd4a8;
+  --flora-alert-icon: var(--flora-color-feedback-positive);
+}
+
+.flora-alert--warning {
+  --flora-alert-fg: #7a4300;
+  --flora-alert-bg: #fdecd0;
+  --flora-alert-border: #f1c27d;
+  --flora-alert-icon: var(--flora-color-feedback-warning);
+}
+
+.flora-alert--negative {
+  --flora-alert-fg: #8f0c00;
+  --flora-alert-bg: #fde0dc;
+  --flora-alert-border: #f1a69c;
+  --flora-alert-icon: var(--flora-color-feedback-negative);
+}
+
+.flora-alert-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--flora-alert-icon);
+  color: var(--flora-color-absolute-white);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.flora-alert-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.flora-alert-title {
+  font-weight: 600;
+}
+
+.flora-alert-text {
+  font-size: 0.78rem;
+}
+
+/* —— FloraCheckbox (quadrado azul GPORT) —— */
+.flora-checkbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--flora-spacing-8);
+  cursor: pointer;
+  font-size: 0.8125rem;
+}
+
+.flora-checkbox input {
+  position: absolute;
+  opacity: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.flora-checkbox-box {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--flora-color-action-primary);
+  border-radius: var(--flora-border-radius-4);
+  background: var(--flora-color-container-solid-primary);
+}
+
+.flora-checkbox input:checked + .flora-checkbox-box {
+  background: var(--flora-color-action-primary);
+}
+
+.flora-checkbox input:checked + .flora-checkbox-box::after {
+  content: '';
+  width: 5px;
+  height: 10px;
+  margin-bottom: 2px;
+  border: solid var(--flora-color-absolute-white);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.flora-checkbox input:focus-visible + .flora-checkbox-box {
+  outline: 2px solid var(--flora-color-action-primary);
+  outline-offset: 2px;
+}
+
+/* —— Tabela e barra de ferramentas GPORT —— */
+.flora-table-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--flora-spacing-8);
+  margin-bottom: var(--flora-spacing-8);
+  font-size: 0.8125rem;
+  color: var(--flora-color-typography-secondary);
+}
+
+.flora-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--flora-spacing-12);
+  margin-bottom: var(--flora-spacing-12);
+  padding: var(--flora-spacing-8) var(--flora-spacing-12);
+  border-radius: var(--flora-border-radius-4);
+  background: var(--flora-color-container-solid-tertiary);
+}
+
+.flora-toolbar-count {
+  margin-right: auto;
+  padding: var(--flora-spacing-8) var(--flora-spacing-12);
+  border-radius: var(--flora-border-radius-4);
+  background: var(--flora-color-container-solid-primary);
+  font-size: 0.8125rem;
+}
+
+.flora-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--flora-color-border-strong);
+  border-radius: var(--flora-border-radius-4);
+  background: var(--flora-color-container-solid-primary);
+}
+
+.flora-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.flora-table th {
+  padding: var(--flora-spacing-12);
+  background: var(--flora-color-brand-primary);
+  color: var(--flora-color-typography-on-brand);
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.flora-table td {
+  padding: var(--flora-spacing-12);
+  border-bottom: 1px solid var(--flora-color-border-strong);
+  vertical-align: middle;
+}
+
+.flora-table tbody tr:hover {
+  background: var(--flora-color-container-solid-secondary);
+}
+
+.flora-table tr.is-selected {
+  background: #d6e4ff;
+}
+
+/* Cartões de cenário (C0–C4) */
+.sim-scenario-cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--flora-spacing-12);
+  margin-bottom: var(--flora-spacing-16);
+}
+
+.sim-scenario-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--flora-spacing-12) var(--flora-spacing-16);
+  border: 1px solid var(--flora-color-border-strong);
+  border-radius: var(--flora-border-radius-8);
+  background: var(--flora-color-container-solid-primary);
+  color: var(--flora-color-typography-primary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sim-scenario-card:hover {
+  background: var(--flora-color-container-solid-secondary);
+}
+
+.sim-scenario-card.is-active {
+  border-color: var(--flora-color-action-primary);
+  background: #d6e4ff;
+  box-shadow: inset 0 0 0 1px var(--flora-color-action-primary);
+}
+
+.sim-scenario-card:focus-visible {
+  outline: 2px solid var(--flora-color-action-primary);
+  outline-offset: 2px;
+}
+
+.sim-scenario-id {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--flora-color-action-primary);
+}
+
+.sim-scenario-card strong {
+  font-size: 0.875rem;
+}
+
+.sim-scenario-table tbody tr {
+  cursor: pointer;
+}
+
+@media (max-width: 1100px) {
+  .sim-scenario-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.flora-alert + .flora-table-wrap {
+  margin-top: var(--flora-spacing-16);
+}
+
+.flora-table .sim-sku-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--flora-spacing-12);
+  min-width: 220px;
+}
+
+.flora-table .sim-sku-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.flora-table .col-check {
+  width: 44px;
+  text-align: center;
+}
+
+.flora-table .col-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sku-detail-page--modal {
+  max-width: none;
+  width: 100%;
+}
+
+.sku-detail-page--modal .grid-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  .flora-modal-backdrop {
+    padding: 0;
+  }
+
+  .flora-modal,
+  .flora-modal--lg,
+  .flora-modal--xl {
+    width: 100%;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+
+  .flora-modal-body {
+    padding: var(--flora-spacing-8) var(--flora-spacing-16) var(--flora-spacing-16);
+  }
+
+  .sku-detail-page--modal .grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ai-header-btn.flora-button--ghost.is-active {
+  background: rgba(255, 255, 255, 0.16);
+  outline: 2px solid rgba(255, 255, 255, 0.35);
+}
+
+@media (max-width: 1100px) {
+  .filter-grid--dsgb {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .shell-body {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .shell.is-mobile-nav-open .sidebar {
+    display: flex;
+    position: fixed;
+    z-index: 1500;
+    top: 56px;
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    box-shadow: var(--flora-shadow-elevated);
+  }
+}
+
+@media (max-width: 640px) {
+  .filter-grid--dsgb {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,534 @@
+/* —— Padrão DSGB/Flora + GPORT (tokens --flora-*) —— */
+.flora-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--flora-spacing-12);
+  border: 1px solid var(--flora-color-border-strong);
+  border-radius: var(--flora-border-radius-8);
+  background: var(--flora-color-container-solid-primary);
+  color: var(--flora-color-typography-primary);
+  font-family: var(--flora-typography-font-family-primary);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.flora-input:focus {
+  outline: 2px solid color-mix(in srgb, var(--flora-color-action-primary) 25%, transparent);
+  border-color: var(--flora-color-action-primary);
+}
+
+.flora-input:disabled {
+  background: var(--flora-color-surface-subtle, #f3f4f6);
+  color: var(--flora-color-typography-disabled);
+  cursor: not-allowed;
+}
+
+/* Cabeçalho de página DSGB */
+.gport-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--flora-spacing-12);
+}
+
+/* Barra fixa de etapa GPORT (← Voltar | ≡ Etapa: ... | Enviar →) */
+.gport-stage-strip {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--flora-spacing-12);
+  padding: var(--flora-spacing-12) var(--flora-spacing-24);
+  margin: calc(var(--flora-spacing-16) * -1) calc(var(--flora-spacing-24) * -1) var(--flora-spacing-8);
+  background: var(--flora-color-container-solid-primary);
+  border-bottom: 1px solid var(--flora-color-border-subtle);
+}
+
+.gport-stage-left {
+  display: flex;
+  align-items: center;
+  gap: var(--flora-spacing-8);
+}
+
+.gport-stage-center {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--flora-spacing-8);
+  font-family: var(--flora-typography-font-family-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--flora-color-action-primary);
+}
+
+.gport-stage-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--flora-spacing-8);
+}
+
+/* Contadores das 4 ações com variação em tempo real */
+.cycle-action-counters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--flora-spacing-12);
+}
+
+.cycle-counter-pill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--flora-spacing-8);
+  padding: var(--flora-spacing-12) var(--flora-spacing-16);
+  background: var(--flora-color-container-solid-primary);
+  border: 1px solid var(--flora-color-border-subtle);
+  border-radius: var(--flora-border-radius-8);
+  box-shadow: var(--flora-shadow-elevated);
+}
+
+.cycle-counter-num {
+  font-family: var(--flora-typography-font-family-primary);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--flora-color-typography-primary);
+}
+
+.cycle-counter-delta {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px var(--flora-spacing-8);
+  border-radius: 999px;
+}
+
+.cycle-counter-delta.is-up {
+  background: color-mix(in srgb, var(--flora-color-action-primary) 12%, transparent);
+  color: var(--flora-color-action-primary);
+}
+
+.cycle-counter-delta.is-down {
+  background: color-mix(in srgb, var(--flora-color-feedback-warning) 14%, transparent);
+  color: var(--flora-color-feedback-warning);
+}
+
+/* Linha informativa inline GPORT (ⓘ ...) */
+.gport-info-line {
+  display: flex;
+  align-items: center;
+  gap: var(--flora-spacing-8);
+  margin: var(--flora-spacing-12) 0 var(--flora-spacing-4);
+  font-size: 0.8125rem;
+  color: var(--flora-color-typography-secondary);
+}
+
+.gport-info-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--flora-color-typography-primary);
+  color: var(--flora-color-typography-primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* Barra de ferramentas da tabela GPORT */
+.gport-toolbar-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--flora-spacing-12);
+  padding: var(--flora-spacing-12) var(--flora-spacing-16);
+  background: color-mix(in srgb, var(--flora-color-border-subtle) 35%, var(--flora-color-container-solid-primary));
+  border: 1px solid var(--flora-color-border-subtle);
+  border-radius: var(--flora-border-radius-8);
+}
+
+.gport-toolbar-left,
+.gport-toolbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--flora-spacing-8);
+}
+
+.gport-search-group {
+  display: inline-flex;
+  align-items: stretch;
+  width: 260px;
+  max-width: 100%;
+}
+
+.gport-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 var(--flora-spacing-12);
+  border: 1px solid var(--flora-color-border-strong);
+  border-right: 0;
+  border-radius: var(--flora-border-radius-8) 0 0 var(--flora-border-radius-8);
+  background: var(--flora-color-container-solid-primary);
+  font-family: var(--flora-typography-font-family-primary);
+  font-size: 0.85rem;
+  color: var(--flora-color-typography-primary);
+}
+
+.gport-search-input:focus {
+  outline: none;
+  border-color: var(--flora-color-action-primary);
+}
+
+.gport-search-btn {
+  border-radius: 0 var(--flora-border-radius-8) var(--flora-border-radius-8) 0 !important;
+  min-width: 38px;
+  padding-inline: var(--flora-spacing-8) !important;
+}
+
+.gport-toolbar-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--flora-color-border-strong);
+}
+
+.gport-filter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--flora-color-action-primary);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.gport-exibindo-pill {
+  padding: 6px var(--flora-spacing-12);
+  border-radius: var(--flora-border-radius-8);
+  background: var(--flora-color-container-solid-primary);
+  border: 1px solid var(--flora-color-border-subtle);
+  font-size: 0.8125rem;
+  color: var(--flora-color-typography-secondary);
+}
+
+.gport-filter-drawer {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--flora-spacing-12);
+  padding: var(--flora-spacing-16);
+  background: var(--flora-color-container-solid-primary);
+  border: 1px solid var(--flora-color-border-subtle);
+  border-radius: var(--flora-border-radius-8);
+}
+
+/* Barra de lote contextual */
+.cycle-batch-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--flora-spacing-12);
+  padding: var(--flora-spacing-12) var(--flora-spacing-16);
+  border-radius: var(--flora-border-radius-8);
+  background: color-mix(in srgb, var(--flora-color-action-primary) 8%, var(--flora-color-container-solid-primary));
+  border: 1px solid color-mix(in srgb, var(--flora-color-action-primary) 28%, transparent);
+}
+
+.cycle-batch-count {
+  font-size: 0.85rem;
+  color: var(--flora-color-typography-primary);
+}
+
+.cycle-batch-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--flora-spacing-8);
+}
+
+.cycle-inline-select {
+  min-height: 32px;
+  width: auto;
+  min-width: 124px;
+  padding: 0 var(--flora-spacing-8);
+  font-size: 0.8125rem;
+}
+
+.cycle-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--flora-spacing-8);
+  white-space: nowrap;
+}
+
+.gport-health-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.gport-eye-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--flora-border-radius-8);
+  background: transparent;
+  color: var(--flora-color-action-primary);
+  cursor: pointer;
+}
+
+.gport-eye-btn:hover {
+  background: color-mix(in srgb, var(--flora-color-action-primary) 10%, transparent);
+  border-color: color-mix(in srgb, var(--flora-color-action-primary) 28%, transparent);
+}
+
+.col-code,
+.col-nowrap,
+.flora-table .col-num {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Coluna de ações flutuante à direita com sombra lateral suave (padrão GPORT) */
+.flora-table-wrap--sticky {
+  overflow-x: auto;
+  border-radius: var(--flora-border-radius-8);
+}
+
+.flora-table th.col-actions-sticky,
+.flora-table td.col-actions-sticky {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  width: 1%;
+  white-space: nowrap;
+  border-left: 1px solid var(--flora-color-border-subtle);
+}
+
+.flora-table th.col-actions-sticky::before,
+.flora-table td.col-actions-sticky::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -18px;
+  width: 18px;
+  pointer-events: none;
+  background: linear-gradient(to left, rgba(1, 30, 56, 0.16), rgba(1, 30, 56, 0));
+}
+
+.flora-table thead th.col-actions-sticky {
+  background: var(--gport-navy, #011e38);
+  border-left-color: rgba(255, 255, 255, 0.12);
+  z-index: 3;
+}
+
+.flora-table thead th.col-actions-sticky::before {
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0));
+}
+
+.flora-table tbody td.col-actions-sticky {
+  background: var(--flora-color-container-solid-primary);
+}
+
+.flora-table tbody tr.is-edited td {
+  background: color-mix(in srgb, var(--flora-color-action-primary) 6%, var(--flora-color-container-solid-primary));
+}
+
+.flora-table tbody tr.is-edited td.col-actions-sticky {
+  background: color-mix(in srgb, var(--flora-color-action-primary) 12%, var(--flora-color-container-solid-primary));
+}
+
+.flora-table tbody tr.is-selected td.col-actions-sticky {
+  background: #d6e4ff;
+}
+
+.flora-table tbody tr:hover td.col-actions-sticky {
+  background: color-mix(in srgb, var(--flora-color-action-primary) 5%, var(--flora-color-container-solid-primary));
+}
+
+/* Modais de resumo (padrão DSGB + GPORT) */
+.cycle-modal-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--flora-spacing-12);
+}
+
+.cycle-modal-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: var(--flora-spacing-12);
+  border-radius: var(--flora-border-radius-8);
+  background: color-mix(in srgb, var(--flora-color-border-subtle) 30%, var(--flora-color-container-solid-primary));
+  border: 1px solid var(--flora-color-border-subtle);
+}
+
+.cycle-modal-impacts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--flora-spacing-12);
+  padding: var(--flora-spacing-12) var(--flora-spacing-16);
+  border-radius: var(--flora-border-radius-8);
+  background: color-mix(in srgb, var(--flora-color-border-subtle) 30%, var(--flora-color-container-solid-primary));
+  border: 1px solid var(--flora-color-border-subtle);
+}
+
+.cycle-modal-impacts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cycle-modal-target-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--flora-spacing-12);
+}
+
+/* Gráficos da aba Projeção (Evolução 2023–2029 e Cascata 2025–2029) */
+.proj-charts-stack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--flora-spacing-16);
+  align-items: stretch;
+}
+
+/* FilterBar na Projeção: espaçamento inferior igual ao superior (gap da página) */
+.proj-filter-bar .recorte-bar {
+  margin-bottom: 0;
+}
+
+/* Cabeçalho dos gráficos em 1 linha: título/descrição em largura total, legenda abaixo */
+.proj-chart-card .flora-section-head {
+  flex-direction: column;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  gap: var(--flora-spacing-8);
+}
+
+.proj-chart-card .flora-section-head-copy {
+  flex: none;
+  width: 100%;
+}
+
+.proj-chart-card .flora-section-head-desc {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.proj-chart-card .flora-section-head-actions {
+  width: 100%;
+}
+
+.proj-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--flora-spacing-12);
+  font-size: 0.78rem;
+  color: var(--flora-color-typography-secondary);
+}
+
+.proj-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.proj-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.proj-dot--navy {
+  background: var(--flora-color-brand-primary);
+}
+
+.proj-dot--gray {
+  background: #9ca3af;
+}
+
+.proj-dot--blue {
+  background: var(--flora-color-action-primary);
+}
+
+.proj-dot--red {
+  background: var(--flora-color-feedback-negative);
+}
+
+.proj-chart-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--flora-spacing-8);
+  overflow-x: auto;
+  width: 100%;
+}
+
+.proj-svg {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  display: block;
+  font-family: var(--flora-typography-font-family-primary);
+}
+
+.proj-bar-group {
+  cursor: pointer;
+}
+
+.proj-bar-group rect {
+  transition: opacity 140ms ease;
+}
+
+.proj-hover-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--flora-spacing-8);
+  padding: var(--flora-spacing-8) var(--flora-spacing-12);
+  border-radius: var(--flora-border-radius-8);
+  background: color-mix(in srgb, var(--flora-color-action-primary) 6%, var(--flora-color-container-solid-primary));
+  font-size: 0.8125rem;
+  color: var(--flora-color-typography-primary);
+}
+
+@media (max-width: 1100px) {
+  .gport-filter-drawer {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .proj-charts-stack {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .gport-stage-strip {
+    grid-template-columns: 1fr;
+    margin: 0 0 var(--flora-spacing-8);
+  }
+
+  .cycle-action-counters,
+  .cycle-modal-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gport-filter-drawer,
+  .cycle-modal-impacts {
+    grid-template-columns: 1fr;
+  }
+}

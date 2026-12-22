@@ -1,0 +1,81 @@
+/**
+ * Tokens Flora (tema core) — alinhados ao DSGB v3.
+ * Quando o pacote @grupoboticario/flora-tokens estiver disponível, substitua por import oficial.
+ */
+:root {
+  --flora-typography-font-family-primary: 'IBM Plex Sans', 'Sofia Pro', 'Roboto', system-ui, sans-serif;
+  --flora-typography-font-family-secondary: 'IBM Plex Sans', 'Circular', 'Roboto', system-ui, sans-serif;
+
+  --flora-spacing-4: 4px;
+  --flora-spacing-8: 8px;
+  --flora-spacing-12: 12px;
+  --flora-spacing-16: 16px;
+  --flora-spacing-24: 24px;
+  --flora-spacing-32: 32px;
+
+  --flora-border-radius-4: 4px;
+  --flora-border-radius-8: 8px;
+  --flora-border-radius-pill: 999px;
+
+  --flora-color-absolute-black: #000000;
+  --flora-color-absolute-white: #ffffff;
+
+  --flora-color-brand-primary: #011e38;
+  --flora-color-brand-secondary: #0b2847;
+
+  --flora-color-action-primary: #264fec;
+  --flora-color-action-primary-hover: #1b57ce;
+  --flora-color-action-primary-pressed: #001c76;
+
+  --flora-color-container-solid-primary: #ffffff;
+  --flora-color-container-solid-secondary: #f5f5f5;
+  --flora-color-container-solid-tertiary: #eef2f7;
+
+  --flora-color-border-subtle: #e5e7eb;
+  --flora-color-border-strong: #d1d5db;
+
+  --flora-color-typography-primary: #222222;
+  --flora-color-typography-secondary: #666666;
+  --flora-color-typography-disabled: #9ca3af;
+  --flora-color-typography-on-brand: #ffffff;
+
+  --flora-color-feedback-positive: #157926;
+  --flora-color-feedback-warning: #d97706;
+  --flora-color-feedback-negative: #cc1100;
+  --flora-color-feedback-info: #264fec;
+
+  --flora-shadows-down-soft-x: 0px;
+  --flora-shadows-down-soft-y: 1px;
+  --flora-shadows-down-soft-blur: 2px;
+  --flora-shadows-down-soft-spread: 0px;
+
+  --flora-shadow-elevated:
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    0 8px 24px rgba(15, 23, 42, 0.06);
+
+  /* Ponte legado → Flora (páginas ainda usam --gport-*) */
+  --gport-navy: var(--flora-color-brand-primary);
+  --gport-navy-2: var(--flora-color-brand-secondary);
+  --gport-blue: var(--flora-color-action-primary);
+  --gport-blue-hover: var(--flora-color-action-primary-hover);
+  --gport-blue-soft: #3b82f6;
+  --gport-bg: var(--flora-color-container-solid-secondary);
+  --gport-surface: var(--flora-color-container-solid-primary);
+  --gport-border: var(--flora-color-border-subtle);
+  --gport-border-strong: var(--flora-color-border-strong);
+  --gport-text: var(--flora-color-typography-primary);
+  --gport-text-soft: var(--flora-color-typography-secondary);
+  --gport-muted: var(--flora-color-typography-disabled);
+  --gport-table-head: var(--flora-color-brand-primary);
+  --gport-row-alt: #f9fafb;
+  --ok: var(--flora-color-feedback-positive);
+  --warn: var(--flora-color-feedback-warning);
+  --error: var(--flora-color-feedback-negative);
+  --info: var(--flora-color-feedback-info);
+  --sens: #ca8a04;
+  --sub: #ea580c;
+  --shadow: var(--flora-shadow-elevated);
+  --radius: var(--flora-border-radius-8);
+  --radius-pill: var(--flora-border-radius-4);
+  --font: var(--flora-typography-font-family-primary);
+}
