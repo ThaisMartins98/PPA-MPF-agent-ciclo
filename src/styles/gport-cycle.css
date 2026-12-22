@@ -526,6 +526,10 @@
   background: var(--flora-color-feedback-positive);
 }
 
+.cycle-target-fill.is-over {
+  background: var(--flora-color-feedback-negative);
+}
+
 .cycle-alert-row {
   display: flex;
   align-items: center;

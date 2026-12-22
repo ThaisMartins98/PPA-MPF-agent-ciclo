@@ -537,12 +537,13 @@ export function CategorySkuWorkspace({
           {(() => {
             const target = adminConfig.categoryTargets[category] ?? macros.suggestedTarget
             const availableAfter = macros.activeCount - macros.currentCounts.Desativar
-            const toDeactivate = availableAfter - target
-            const neededTotal = Math.max(0, macros.activeCount - target)
-            const pct =
-              neededTotal > 0
-                ? Math.min(100, Math.round((macros.currentCounts.Desativar / neededTotal) * 100))
-                : 100
+            const overBy = availableAfter - target
+            const fillPct =
+              overBy >= 0
+                ? 100
+                : target > 0
+                  ? Math.min(100, Math.round((availableAfter / target) * 100))
+                  : 0
             return (
               <>
                 <p className="gport-kpi-value">
@@ -553,25 +554,27 @@ export function CategorySkuWorkspace({
                 </p>
                 <div className="cycle-target-track" aria-hidden>
                   <div
-                    className={`cycle-target-fill${toDeactivate <= 0 ? ' is-hit' : ''}`}
-                    style={{ width: `${pct}%` }}
+                    className={`cycle-target-fill${overBy > 0 ? ' is-over' : ' is-hit'}`}
+                    style={{ width: `${fillPct}%` }}
                   />
                 </div>
                 <p className="gport-kpi-hint">
-                  {toDeactivate > 0 ? (
+                  {overBy > 0 ? (
                     <>
-                      Faltam desativar <strong>{nf(toDeactivate)}</strong>{' '}
-                      {toDeactivate === 1 ? 'SKU' : 'SKUs'} · {nf(macros.activeCount)} ativos hoje
+                      <strong style={{ color: 'var(--flora-color-feedback-negative)' }}>
+                        Acima da meta (+{nf(overBy)})
+                      </strong>{' '}
+                      · faltam desativar {nf(overBy)} {overBy === 1 ? 'SKU' : 'SKUs'}
                     </>
-                  ) : toDeactivate === 0 ? (
+                  ) : overBy === 0 ? (
                     <>
                       <strong>Meta atingida ✓</strong> · {nf(macros.currentCounts.Desativar)} para
                       desativar de {nf(macros.activeCount)}
                     </>
                   ) : (
                     <>
-                      <strong>{nf(Math.abs(toDeactivate))} abaixo da meta ✓</strong> ·{' '}
-                      {nf(macros.currentCounts.Desativar)} para desativar
+                      <strong>Dentro da meta ✓</strong> · {nf(Math.abs(overBy))}{' '}
+                      {Math.abs(overBy) === 1 ? 'SKU' : 'SKUs'} de folga
                     </>
                   )}
                 </p>

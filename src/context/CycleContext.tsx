@@ -115,15 +115,16 @@ export function buildDefaultAdminConfig(): AdminConfig {
     const catSkus = skus.filter((s) => s.category === cat)
     const suggested =
       catSkus.length - catSkus.filter((s) => recommendedCycleAction(s) === 'Desativar').length
+    const target = Math.max(1, suggested - 2)
     const baseYear = Math.max(2, Math.round(catSkus.length * 0.15))
     const byYear: Record<LaunchYear, number> = {
       '2027': baseYear,
       '2028': baseYear,
       '2029': Math.max(2, baseYear - 1),
     }
-    categoryTargets[cat] = suggested
+    categoryTargets[cat] = target
     categoryLaunchesByYear[cat] = byYear
-    sumTargets += suggested
+    sumTargets += target
     for (const y of LAUNCH_YEARS) sumByYear[y] += byYear[y]
   })
 
