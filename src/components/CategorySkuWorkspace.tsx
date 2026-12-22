@@ -152,6 +152,14 @@ export function CategorySkuWorkspace({
   }
   const [batchOpen, setBatchOpen] = useState(false)
   const [batchAction, setBatchAction] = useState<CycleAction>('Desativar')
+  const [batchReason, setBatchReason] = useState('')
+  const [pendingOverride, setPendingOverride] = useState<{
+    skuId: string
+    skuName: string
+    fromAction: CycleAction
+    toAction: CycleAction
+  } | null>(null)
+  const [overrideReason, setOverrideReason] = useState('')
   const [detailSkuId, setDetailSkuId] = useState<string | null>(null)
 
   const [sendModalOpen, setSendModalOpen] = useState(false)
@@ -332,9 +340,9 @@ export function CategorySkuWorkspace({
     else categoryApprove(ids)
   }
 
-  function suggestIds(ids: string[], action: CycleAction) {
-    if (mode === 'review') portfolioSuggest(ids, action)
-    else categorySuggest(ids, action)
+  function suggestIds(ids: string[], action: CycleAction, reason?: string) {
+    if (mode === 'review') portfolioSuggest(ids, action, reason)
+    else categorySuggest(ids, action, reason)
   }
 
   function resetIds(ids: string[]) {
@@ -816,12 +824,30 @@ export function CategorySkuWorkspace({
                   </option>
                 ))}
               </select>
+              <input
+                type="text"
+                aria-label={
+                  mode === 'validation'
+                    ? 'Motivo da troca em lote (obrigatório)'
+                    : 'Motivo da troca em lote (opcional)'
+                }
+                className="flora-input cycle-batch-reason"
+                placeholder={
+                  mode === 'validation'
+                    ? 'Descreva o motivo da troca (obrigatório)...'
+                    : 'Descreva o motivo da troca (opcional)...'
+                }
+                value={batchReason}
+                onChange={(e) => setBatchReason(e.target.value)}
+              />
               <FloraButton
                 variant="primary"
                 size="sm"
+                disabled={mode === 'validation' && !batchReason.trim()}
                 onClick={() => {
-                  suggestIds([...selectedIds], batchAction)
+                  suggestIds([...selectedIds], batchAction, batchReason)
                   setSelectedIds(new Set())
+                  setBatchReason('')
                   setBatchOpen(false)
                 }}
               >
@@ -832,6 +858,7 @@ export function CategorySkuWorkspace({
                 size="sm"
                 onClick={() => {
                   setSelectedIds(new Set())
+                  setBatchReason('')
                   setBatchOpen(false)
                 }}
               >
@@ -864,10 +891,17 @@ export function CategorySkuWorkspace({
                   <th>ID do SKU</th>
                   <th>Saúde</th>
                   <th className="col-num">GMV</th>
-                  <th>Recomendação do modelo</th>
-                  <th>Proposta do recomendador</th>
-                  <th>Proposta de Portfólio</th>
-                  {mode === 'validation' ? <th>Proposta Categoria</th> : null}
+                  {mode === 'review' ? (
+                    <>
+                      <th>Recomendação do modelo</th>
+                      <th>Proposta de Portfólio</th>
+                    </>
+                  ) : (
+                    <>
+                      <th>Ação recomendada</th>
+                      <th>Proposta Categoria</th>
+                    </>
+                  )}
                   <th className="col-num">GMV em risco</th>
                   <th className="col-num">Margem</th>
                   <th>Data alvo / saída</th>
@@ -952,30 +986,39 @@ export function CategorySkuWorkspace({
                         </div>
                       </td>
                       <td className="col-num">{formatMm(sku.gmv)}</td>
-                      <td>
-                        <FloraTag tone={cycleActionTone(reco)}>{reco}</FloraTag>
-                      </td>
-                      <td className="col-nowrap">{sku.recommendedAction}</td>
-                      <td>
-                        {d.portfolioAction ? (
-                          <FloraTag tone={cycleActionTone(d.portfolioAction)}>
-                            {d.portfolioAction}
-                          </FloraTag>
-                        ) : (
-                          <span className="muted">-</span>
-                        )}
-                      </td>
-                      {mode === 'validation' ? (
-                        <td>
-                          {d.categoryAction ? (
-                            <FloraTag tone={cycleActionTone(d.categoryAction)}>
-                              {d.categoryAction}
+                      {mode === 'review' ? (
+                        <>
+                          <td>
+                            <FloraTag tone={cycleActionTone(reco)}>{reco}</FloraTag>
+                          </td>
+                          <td>
+                            {d.portfolioAction ? (
+                              <FloraTag tone={cycleActionTone(d.portfolioAction)}>
+                                {d.portfolioAction}
+                              </FloraTag>
+                            ) : (
+                              <span className="muted">-</span>
+                            )}
+                          </td>
+                        </>
+                      ) : (
+                        <>
+                          <td>
+                            <FloraTag tone={cycleActionTone(baselineAction)}>
+                              {baselineAction}
                             </FloraTag>
-                          ) : (
-                            <span className="muted">-</span>
-                          )}
-                        </td>
-                      ) : null}
+                          </td>
+                          <td>
+                            {d.categoryAction ? (
+                              <FloraTag tone={cycleActionTone(d.categoryAction)}>
+                                {d.categoryAction}
+                              </FloraTag>
+                            ) : (
+                              <span className="muted">-</span>
+                            )}
+                          </td>
+                        </>
+                      )}
                       <td className="col-num">{imp ? formatMm(imp.gmvAtRiskMm) : '—'}</td>
                       <td className="col-num">{formatPct(sku.margin)}</td>
                       <td className="col-nowrap">
@@ -1001,8 +1044,19 @@ export function CategorySkuWorkspace({
                                 value={dropdownValue}
                                 onChange={(e) => {
                                   const val = e.target.value
-                                  if (!val) resetIds([sku.id])
-                                  else suggestIds([sku.id], val as CycleAction)
+                                  if (!val) {
+                                    resetIds([sku.id])
+                                  } else {
+                                    const existingReason =
+                                      mode === 'review' ? d.portfolioReason : d.categoryReason
+                                    setOverrideReason(existingReason ?? '')
+                                    setPendingOverride({
+                                      skuId: sku.id,
+                                      skuName: sku.name,
+                                      fromAction: baselineAction,
+                                      toAction: val as CycleAction,
+                                    })
+                                  }
                                 }}
                               >
                                 <option value="">Outra ação...</option>
@@ -1131,6 +1185,77 @@ export function CategorySkuWorkspace({
                 de desativação.
               </FloraAlert>
             )}
+          </div>
+        </FloraModal>
+      ) : null}
+
+      {/* Modal flutuante de motivo da troca de ação */}
+      {pendingOverride ? (
+        <FloraModal
+          size="md"
+          title="Motivo da troca de recomendação"
+          onClose={() => {
+            setPendingOverride(null)
+            setOverrideReason('')
+          }}
+          footer={
+            <>
+              <FloraButton
+                variant="secondary"
+                onClick={() => {
+                  setPendingOverride(null)
+                  setOverrideReason('')
+                }}
+              >
+                Cancelar
+              </FloraButton>
+              <FloraButton
+                variant="primary"
+                disabled={mode === 'validation' && !overrideReason.trim()}
+                onClick={() => {
+                  suggestIds([pendingOverride.skuId], pendingOverride.toAction, overrideReason)
+                  setPendingOverride(null)
+                  setOverrideReason('')
+                }}
+              >
+                Confirmar troca
+              </FloraButton>
+            </>
+          }
+        >
+          <div className="stack-md">
+            <p className="muted" style={{ margin: 0 }}>
+              <strong>{pendingOverride.skuName}</strong>
+            </p>
+            <div className="cycle-override-summary">
+              <FloraTag tone={cycleActionTone(pendingOverride.fromAction)}>
+                {pendingOverride.fromAction}
+              </FloraTag>
+              <span aria-hidden>→</span>
+              <FloraTag tone={cycleActionTone(pendingOverride.toAction)}>
+                {pendingOverride.toAction}
+              </FloraTag>
+            </div>
+            <div className="flora-field">
+              <label htmlFor="override-reason-input" className="flora-field-label">
+                {mode === 'validation'
+                  ? 'Motivo da troca (obrigatório)'
+                  : 'Motivo da troca (opcional)'}
+              </label>
+              <textarea
+                id="override-reason-input"
+                className="flora-textarea"
+                rows={4}
+                placeholder={
+                  mode === 'validation'
+                    ? 'Descreva o motivo para alterar a recomendação deste SKU...'
+                    : 'Se desejar, registre o motivo da troca de recomendação...'
+                }
+                value={overrideReason}
+                onChange={(e) => setOverrideReason(e.target.value)}
+                autoFocus
+              />
+            </div>
           </div>
         </FloraModal>
       ) : null}

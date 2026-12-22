@@ -149,7 +149,7 @@ export function CategoryValidationPage() {
                   <th className="col-num">Margem</th>
                   <th className="col-num">SKUs ativos</th>
                   <th className="col-num">Target Portfólio</th>
-                  {tab === 'historico' ? <th>Responsável</th> : null}
+                  {tab === 'rascunhos' || tab === 'historico' ? <th>Responsável</th> : null}
                   {tab === 'historico' ? <th>Data</th> : null}
                   <th className="col-actions-sticky">Ação</th>
                 </tr>
@@ -166,7 +166,7 @@ export function CategoryValidationPage() {
                     <td className="col-num">
                       {r.state.definedTarget != null ? `${nf(r.state.definedTarget)} SKUs` : '—'}
                     </td>
-                    {tab === 'historico' ? (
+                    {tab === 'rascunhos' || tab === 'historico' ? (
                       <td>{r.state.validationResponsible ?? '—'}</td>
                     ) : null}
                     {tab === 'historico' ? (

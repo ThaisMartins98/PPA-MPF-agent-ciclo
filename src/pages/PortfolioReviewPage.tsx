@@ -148,7 +148,7 @@ export function PortfolioReviewPage() {
                   <th className="col-num">GMV total</th>
                   <th className="col-num">Margem</th>
                   <th className="col-num">SKUs ativos</th>
-                  {tab === 'historico' ? <th>Responsável</th> : null}
+                  {tab === 'rascunhos' || tab === 'historico' ? <th>Responsável</th> : null}
                   {tab === 'historico' ? <th className="col-num">Target definido</th> : null}
                   {tab === 'historico' ? <th>Data</th> : null}
                   <th className="col-actions-sticky">Ação</th>
@@ -163,7 +163,7 @@ export function PortfolioReviewPage() {
                     <td className="col-num">{formatMm(r.gmv)}</td>
                     <td className="col-num">{formatPct(r.margin)}</td>
                     <td className="col-num">{nf(r.activeCount)}</td>
-                    {tab === 'historico' ? (
+                    {tab === 'rascunhos' || tab === 'historico' ? (
                       <td>{r.state.reviewResponsible ?? '—'}</td>
                     ) : null}
                     {tab === 'historico' ? (

@@ -49,9 +49,11 @@ export type SkuCycleDecision = {
   portfolioStatus: 'pending' | 'approved' | 'suggested'
   /** Fica undefined ("-") enquanto Portfólio não revisa o SKU. */
   portfolioAction?: CycleAction
+  portfolioReason?: string
   categoryStatus: 'pending' | 'approved' | 'suggested'
   /** Fica undefined enquanto Categoria não valida o SKU. */
   categoryAction?: CycleAction
+  categoryReason?: string
 }
 
 export const cycleCategories = [...new Set(skus.map((s) => s.category))].sort((a, b) =>
@@ -97,13 +99,13 @@ type CycleContextValue = {
 
   /** Ações do Portfólio (Módulo 2: Revisão) */
   portfolioApprove: (skuIds: string[]) => void
-  portfolioSuggest: (skuIds: string[], action: CycleAction) => void
+  portfolioSuggest: (skuIds: string[], action: CycleAction, reason?: string) => void
   portfolioReset: (skuIds: string[]) => void
   sendCategoryToValidation: (category: string, target: number, responsible?: string) => void
 
   /** Ações da Categoria (Módulo 3: Validação) */
   categoryApprove: (skuIds: string[]) => void
-  categorySuggest: (skuIds: string[], action: CycleAction) => void
+  categorySuggest: (skuIds: string[], action: CycleAction, reason?: string) => void
   categoryReset: (skuIds: string[]) => void
   sendCategoryToBriefing: (category: string, responsible?: string) => void
 
@@ -161,7 +163,11 @@ export function CycleProvider({ children }: { children: ReactNode }) {
       for (const cat of cats) {
         const cur = prev[cat]
         if (cur && cur.reviewStatus === 'pending') {
-          next[cat] = { ...cur, reviewStatus: 'draft' }
+          next[cat] = {
+            ...cur,
+            reviewStatus: 'draft',
+            reviewResponsible: cur.reviewResponsible ?? 'Karina Silva',
+          }
         }
       }
       return next
@@ -180,7 +186,11 @@ export function CycleProvider({ children }: { children: ReactNode }) {
       for (const cat of cats) {
         const cur = prev[cat]
         if (cur && cur.validationStatus === 'pending') {
-          next[cat] = { ...cur, validationStatus: 'draft' }
+          next[cat] = {
+            ...cur,
+            validationStatus: 'draft',
+            validationResponsible: cur.validationResponsible ?? 'Lila Mendes',
+          }
         }
       }
       return next
@@ -199,6 +209,7 @@ export function CycleProvider({ children }: { children: ReactNode }) {
             ...base,
             portfolioStatus: 'approved',
             portfolioAction: recommendedCycleAction(sku),
+            portfolioReason: undefined,
           }
         }
         return next
@@ -209,7 +220,8 @@ export function CycleProvider({ children }: { children: ReactNode }) {
   )
 
   const portfolioSuggest = useCallback(
-    (skuIds: string[], action: CycleAction) => {
+    (skuIds: string[], action: CycleAction, reason?: string) => {
+      const cleaned = reason?.trim() || undefined
       setDecisions((prev) => {
         const next = { ...prev }
         for (const id of skuIds) {
@@ -221,6 +233,7 @@ export function CycleProvider({ children }: { children: ReactNode }) {
             ...base,
             portfolioStatus: action === reco ? 'approved' : 'suggested',
             portfolioAction: action,
+            portfolioReason: action === reco ? undefined : cleaned,
           }
         }
         return next
@@ -239,6 +252,7 @@ export function CycleProvider({ children }: { children: ReactNode }) {
           ...base,
           portfolioStatus: 'pending',
           portfolioAction: undefined,
+          portfolioReason: undefined,
         }
       }
       return next
@@ -277,6 +291,7 @@ export function CycleProvider({ children }: { children: ReactNode }) {
             ...base,
             categoryStatus: 'approved',
             categoryAction: proposed,
+            categoryReason: undefined,
           }
         }
         return next
@@ -287,7 +302,8 @@ export function CycleProvider({ children }: { children: ReactNode }) {
   )
 
   const categorySuggest = useCallback(
-    (skuIds: string[], action: CycleAction) => {
+    (skuIds: string[], action: CycleAction, reason?: string) => {
+      const cleaned = reason?.trim() || undefined
       setDecisions((prev) => {
         const next = { ...prev }
         for (const id of skuIds) {
@@ -299,6 +315,7 @@ export function CycleProvider({ children }: { children: ReactNode }) {
             ...base,
             categoryStatus: action === proposed ? 'approved' : 'suggested',
             categoryAction: action,
+            categoryReason: action === proposed ? undefined : cleaned,
           }
         }
         return next
@@ -317,6 +334,7 @@ export function CycleProvider({ children }: { children: ReactNode }) {
           ...base,
           categoryStatus: 'pending',
           categoryAction: undefined,
+          categoryReason: undefined,
         }
       }
       return next

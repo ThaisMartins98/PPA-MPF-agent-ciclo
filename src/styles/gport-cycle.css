@@ -506,6 +506,49 @@
   color: var(--flora-color-typography-primary);
 }
 
+.cycle-batch-reason {
+  min-width: 280px;
+  flex: 1 1 280px;
+  min-height: 36px;
+  padding: 0 var(--flora-spacing-12);
+  border-radius: var(--flora-border-radius-8);
+  border: 1px solid var(--flora-color-border-primary);
+  background: var(--flora-color-container-solid-primary);
+  color: var(--flora-color-typography-primary);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.cycle-batch-reason:focus {
+  outline: 2px solid color-mix(in srgb, var(--flora-color-action-primary) 30%, transparent);
+  border-color: var(--flora-color-action-primary);
+}
+
+.cycle-override-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--flora-spacing-8);
+  color: var(--flora-color-typography-secondary);
+}
+
+.flora-textarea {
+  width: 100%;
+  padding: var(--flora-spacing-12);
+  border-radius: var(--flora-border-radius-8);
+  border: 1px solid var(--flora-color-border-primary);
+  background: var(--flora-color-container-solid-primary);
+  color: var(--flora-color-typography-primary);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.flora-textarea:focus {
+  outline: 2px solid color-mix(in srgb, var(--flora-color-action-primary) 30%, transparent);
+  border-color: var(--flora-color-action-primary);
+}
+
 @media (max-width: 1100px) {
   .gport-filter-drawer {
     grid-template-columns: repeat(3, minmax(0, 1fr));
