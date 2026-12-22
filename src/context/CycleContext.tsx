@@ -66,6 +66,13 @@ export type AdminConfig = {
   categoryLaunchesByYear: Record<string, Record<LaunchYear, number>>
 }
 
+export type AdminHistoryEntry = {
+  id: string
+  createdAt: string
+  responsible: string
+  config: AdminConfig
+}
+
 export const cycleCategories = [...new Set(skus.map((s) => s.category))].sort((a, b) =>
   a.localeCompare(b, 'pt-BR'),
 )
@@ -171,7 +178,8 @@ type CycleContextValue = {
   isInBriefingOpening: (sku: Sku) => boolean
   /** Parâmetros do Painel administrativo (targets e lançamentos 3 anos). */
   adminConfig: AdminConfig
-  updateAdminConfig: (next: AdminConfig) => void
+  adminHistory: AdminHistoryEntry[]
+  updateAdminConfig: (next: AdminConfig, responsible?: string) => void
 }
 
 const CycleContext = createContext<CycleContextValue | null>(null)
@@ -185,6 +193,42 @@ export function CycleProvider({ children }: { children: ReactNode }) {
   )
   const [briefingOpenedAt, setBriefingOpenedAt] = useState<Record<string, string>>({})
   const [adminConfig, setAdminConfig] = useState<AdminConfig>(buildDefaultAdminConfig)
+  const [adminHistory, setAdminHistory] = useState<AdminHistoryEntry[]>(() => {
+    const current = buildDefaultAdminConfig()
+    const prevTargets: Record<string, number> = {}
+    const prevLaunches: Record<string, Record<LaunchYear, number>> = {}
+    let prevSumTargets = 0
+    const prevSumByYear: Record<LaunchYear, number> = { '2027': 0, '2028': 0, '2029': 0 }
+    for (const cat of cycleCategories) {
+      prevTargets[cat] = (current.categoryTargets[cat] ?? 0) + 2
+      prevSumTargets += prevTargets[cat]
+      prevLaunches[cat] = {
+        '2027': (current.categoryLaunchesByYear[cat]?.['2027'] ?? 0) + 1,
+        '2028': current.categoryLaunchesByYear[cat]?.['2028'] ?? 0,
+        '2029': current.categoryLaunchesByYear[cat]?.['2029'] ?? 0,
+      }
+      for (const y of LAUNCH_YEARS) prevSumByYear[y] += prevLaunches[cat][y]
+    }
+    return [
+      {
+        id: 'hist-2026-12',
+        createdAt: '2026-12-15T14:20:00.000Z',
+        responsible: 'Karina Silva',
+        config: current,
+      },
+      {
+        id: 'hist-2026-10',
+        createdAt: '2026-10-28T10:05:00.000Z',
+        responsible: 'Thiago Andrade',
+        config: {
+          totalPortfolioTarget: prevSumTargets,
+          totalPlannedLaunchesByYear: prevSumByYear,
+          categoryTargets: prevTargets,
+          categoryLaunchesByYear: prevLaunches,
+        },
+      },
+    ]
+  })
 
   const getCategoryState = useCallback(
     (category: string): CategoryCycleState =>
@@ -448,8 +492,17 @@ export function CycleProvider({ children }: { children: ReactNode }) {
     [briefingOpenedAt, categoryStates, validationEffectiveAction],
   )
 
-  const updateAdminConfig = useCallback((next: AdminConfig) => {
+  const updateAdminConfig = useCallback((next: AdminConfig, responsible = 'Karina Silva') => {
     setAdminConfig(next)
+    setAdminHistory((prev) => [
+      {
+        id: `hist-${Date.now()}`,
+        createdAt: new Date().toISOString(),
+        responsible,
+        config: next,
+      },
+      ...prev,
+    ])
   }, [])
 
   const value = useMemo<CycleContextValue>(
@@ -472,6 +525,7 @@ export function CycleProvider({ children }: { children: ReactNode }) {
       openBriefing,
       isInBriefingOpening,
       adminConfig,
+      adminHistory,
       updateAdminConfig,
     }),
     [
@@ -493,6 +547,7 @@ export function CycleProvider({ children }: { children: ReactNode }) {
       openBriefing,
       isInBriefingOpening,
       adminConfig,
+      adminHistory,
       updateAdminConfig,
     ],
   )

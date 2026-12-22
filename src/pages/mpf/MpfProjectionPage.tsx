@@ -138,9 +138,9 @@ export function MpfProjectionPage() {
           <p className="gport-kpi-label">GMV projetado</p>
           <p className="gport-kpi-value">{formatMm(stats.projected)}</p>
           <p className="gport-kpi-hint">
-            {stats.deltaGmv >= 0 ? '+' : ''}
-            {formatMm(stats.deltaGmv).replace('R$ ', '')} vs hoje · lançamentos (mock):{' '}
-            {formatMm(stats.launchesMm)}
+            {stats.deltaGmv >= 0 ? '+' : '−'}
+            {formatMm(Math.abs(stats.deltaGmv))} vs. hoje (−{formatMm(stats.outGmv)} de saídas +{' '}
+            {formatMm(stats.launchesMm)} de lançamentos estimados)
           </p>
         </article>
       </section>

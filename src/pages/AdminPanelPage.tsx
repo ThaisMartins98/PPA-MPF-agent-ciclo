@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { FloraButton } from '../components/dsgb/FloraButton'
 import { FloraCard } from '../components/dsgb/FloraCard'
 import { FloraInput } from '../components/dsgb/FloraInput'
+import { FloraModal } from '../components/dsgb/FloraModal'
 import { FloraSectionHead } from '../components/dsgb/FloraSectionHead'
 import { FloraTag } from '../components/dsgb/FloraTag'
 import { FloraToast } from '../components/dsgb/FloraToast'
@@ -12,6 +13,7 @@ import {
   LAUNCH_YEARS,
   useCycle,
   type AdminConfig,
+  type AdminHistoryEntry,
   type LaunchYear,
 } from '../context/CycleContext'
 import { skus } from '../data/mock'
@@ -22,6 +24,14 @@ function parseNonNegInt(raw: string): number {
   const n = Number(raw)
   if (!Number.isFinite(n) || n < 0) return 0
   return Math.round(n)
+}
+
+function formatDateTimeBr(iso: string) {
+  const d = new Date(iso)
+  return `${d.toLocaleDateString('pt-BR')} · ${d.toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })}`
 }
 
 function cloneConfig(cfg: AdminConfig): AdminConfig {
@@ -41,12 +51,14 @@ function cloneConfig(cfg: AdminConfig): AdminConfig {
   }
 }
 
-/** Painel administrativo: parametrização de target futuro e lançamentos planejados por ano (2027–2029). */
+/** Painel administrativo: histórico de metas + definição de novas metas (targets e lançamentos 2027–2029). */
 export function AdminPanelPage() {
-  const { adminConfig, updateAdminConfig } = useCycle()
+  const { adminConfig, adminHistory, updateAdminConfig } = useCycle()
+  const [view, setView] = useState<'history' | 'create'>('history')
   const [draft, setDraft] = useState<AdminConfig>(() => cloneConfig(adminConfig))
-  const [savedToast, setSavedToast] = useState(false)
+  const [savedToast, setSavedToast] = useState<string | null>(null)
   const [autoAdjustMsg, setAutoAdjustMsg] = useState<string | null>(null)
+  const [detailEntry, setDetailEntry] = useState<AdminHistoryEntry | null>(null)
 
   const activeByCategory = useMemo(() => {
     const map: Record<string, number> = {}
@@ -78,52 +90,224 @@ export function AdminPanelPage() {
 
   const targetDiff = sumCategoryTargets - draft.totalPortfolioTarget
 
+  function openCreateView() {
+    setDraft(cloneConfig(adminConfig))
+    setAutoAdjustMsg(null)
+    setView('create')
+  }
+
   function handleSave() {
-    updateAdminConfig(cloneConfig(draft))
-    setSavedToast(true)
+    const snapshot = cloneConfig(draft)
+    updateAdminConfig(snapshot)
+    setAutoAdjustMsg(null)
+    setView('history')
+    setSavedToast(
+      `Target total de ${nf(snapshot.totalPortfolioTarget)} SKUs e ${nf(totalGlobalLaunches3y)} lançamentos (2027–2029) registrados no histórico.`,
+    )
   }
 
   function handleReset() {
     const defaults = buildDefaultAdminConfig()
     setDraft(cloneConfig(defaults))
-    updateAdminConfig(defaults)
-    setSavedToast(true)
+    setAutoAdjustMsg(null)
+  }
+
+  if (view === 'history') {
+    return (
+      <div className="page dx-page">
+        <div
+          className="gport-page-head"
+          style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}
+        >
+          <div>
+            <FloraTypography variant="heading" as="h2">
+              Painel administrativo
+            </FloraTypography>
+            <FloraTypography variant="caption" as="p">
+              Histórico de metas definidas de portfólio futuro e lançamentos planejados (2027–2029).
+            </FloraTypography>
+          </div>
+
+          <div className="gport-toolbar-right">
+            <FloraButton variant="primary" size="sm" onClick={openCreateView}>
+              + Definir novas metas
+            </FloraButton>
+          </div>
+        </div>
+
+        {savedToast ? (
+          <FloraToast
+            tone="positive"
+            title="Novas metas registradas com sucesso"
+            onClose={() => setSavedToast(null)}
+          >
+            {savedToast}
+          </FloraToast>
+        ) : null}
+
+        <FloraCard className="stack-sm">
+          <FloraSectionHead
+            as="h3"
+            title="Histórico de criação de metas"
+            description={`Total de ${String(adminHistory.length).padStart(2, '0')} ${adminHistory.length === 1 ? 'registro' : 'registros'}`}
+          />
+
+          <div className="flora-table-wrap flora-table-wrap--sticky">
+            <table className="flora-table">
+              <thead>
+                <tr>
+                  <th>Data de criação</th>
+                  <th>Responsável</th>
+                  <th className="col-num">Target total (SKUs)</th>
+                  <th className="col-num">Lançamentos 2027</th>
+                  <th className="col-num">Lançamentos 2028</th>
+                  <th className="col-num">Lançamentos 2029</th>
+                  <th className="col-num">Total 3 anos</th>
+                  <th>Status</th>
+                  <th className="col-actions-sticky">Ação</th>
+                </tr>
+              </thead>
+              <tbody>
+                {adminHistory.map((entry, idx) => {
+                  const total3y = LAUNCH_YEARS.reduce(
+                    (acc, y) => acc + (entry.config.totalPlannedLaunchesByYear[y] ?? 0),
+                    0,
+                  )
+                  const isCurrent = idx === 0
+                  return (
+                    <tr key={entry.id}>
+                      <td className="col-nowrap">{formatDateTimeBr(entry.createdAt)}</td>
+                      <td>
+                        <strong>{entry.responsible}</strong>
+                      </td>
+                      <td className="col-num">{nf(entry.config.totalPortfolioTarget)} SKUs</td>
+                      {LAUNCH_YEARS.map((y) => (
+                        <td key={y} className="col-num">
+                          {nf(entry.config.totalPlannedLaunchesByYear[y] ?? 0)}
+                        </td>
+                      ))}
+                      <td className="col-num">
+                        <strong>{nf(total3y)}</strong>
+                      </td>
+                      <td>
+                        <FloraTag tone={isCurrent ? 'positive' : 'neutral'}>
+                          {isCurrent ? 'Vigente' : 'Anterior'}
+                        </FloraTag>
+                      </td>
+                      <td className="col-actions-sticky">
+                        <FloraButton
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => setDetailEntry(entry)}
+                        >
+                          Ver metas
+                        </FloraButton>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </FloraCard>
+
+        {detailEntry ? (
+          <FloraModal
+            size="lg"
+            title={`Metas definidas em ${formatDateTimeBr(detailEntry.createdAt)}`}
+            onClose={() => setDetailEntry(null)}
+            footer={
+              <FloraButton variant="primary" onClick={() => setDetailEntry(null)}>
+                Fechar
+              </FloraButton>
+            }
+          >
+            <div className="stack-md">
+              <p className="muted" style={{ margin: 0 }}>
+                Responsável: <strong>{detailEntry.responsible}</strong> · Target total:{' '}
+                <strong>{nf(detailEntry.config.totalPortfolioTarget)} SKUs</strong>
+              </p>
+
+              <div className="flora-table-wrap">
+                <table className="flora-table">
+                  <thead>
+                    <tr>
+                      <th>Categoria</th>
+                      <th className="col-num">Target (SKUs)</th>
+                      <th className="col-num">Lanç. 2027</th>
+                      <th className="col-num">Lanç. 2028</th>
+                      <th className="col-num">Lanç. 2029</th>
+                      <th className="col-num">Total 3 anos</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {cycleCategories.map((cat) => {
+                      const catY = detailEntry.config.categoryLaunchesByYear[cat] ?? {
+                        '2027': 0,
+                        '2028': 0,
+                        '2029': 0,
+                      }
+                      const tot = LAUNCH_YEARS.reduce((a, y) => a + (catY[y] ?? 0), 0)
+                      return (
+                        <tr key={cat}>
+                          <td>
+                            <strong>{cat}</strong>
+                          </td>
+                          <td className="col-num">
+                            {nf(detailEntry.config.categoryTargets[cat] ?? 0)}
+                          </td>
+                          {LAUNCH_YEARS.map((y) => (
+                            <td key={y} className="col-num">
+                              {nf(catY[y] ?? 0)}
+                            </td>
+                          ))}
+                          <td className="col-num">
+                            <strong>{nf(tot)}</strong>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </FloraModal>
+        ) : null}
+      </div>
+    )
   }
 
   return (
     <div className="page dx-page">
-      <div className="gport-page-head" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
-        <div>
-          <FloraTypography variant="heading" as="h2">
-            Painel administrativo
-          </FloraTypography>
-          <FloraTypography variant="caption" as="p">
-            Parametrize o target de portfólio futuro e os lançamentos planejados para cada um dos
-            próximos 3 anos (2027, 2028 e 2029), no total e por categoria.
-          </FloraTypography>
+      <div className="gport-stage-strip">
+        <div className="gport-stage-left">
+          <FloraButton variant="secondary" size="sm" onClick={() => setView('history')}>
+            ← Voltar para histórico
+          </FloraButton>
         </div>
-
-        <div className="gport-toolbar-right">
+        <div className="gport-stage-center">
+          <span aria-hidden>≡</span>
+          <span>Etapa: Definir novas metas</span>
+        </div>
+        <div className="gport-stage-right">
           <FloraButton variant="secondary" size="sm" onClick={handleReset}>
             Restaurar padrão
           </FloraButton>
           <FloraButton variant="primary" size="sm" onClick={handleSave}>
-            Salvar parâmetros
+            Salvar novas metas
           </FloraButton>
         </div>
       </div>
 
-      {savedToast ? (
-        <FloraToast
-          tone="positive"
-          title="Parâmetros salvos com sucesso"
-          onClose={() => setSavedToast(false)}
-        >
-          Target total de <strong>{nf(draft.totalPortfolioTarget)} SKUs</strong> e{' '}
-          <strong>{nf(totalGlobalLaunches3y)} lançamentos</strong> distribuídos em 2027–2029 foram
-          atualizados.
-        </FloraToast>
-      ) : null}
+      <div>
+        <FloraTypography variant="heading" as="h2">
+          Definir novas metas
+        </FloraTypography>
+        <FloraTypography variant="caption" as="p">
+          Parametrize o target de portfólio futuro e os lançamentos planejados para cada um dos
+          próximos 3 anos (2027, 2028 e 2029), no total e por categoria.
+        </FloraTypography>
+      </div>
 
       {autoAdjustMsg ? (
         <FloraToast
