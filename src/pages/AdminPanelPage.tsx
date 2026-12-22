@@ -46,6 +46,7 @@ export function AdminPanelPage() {
   const { adminConfig, updateAdminConfig } = useCycle()
   const [draft, setDraft] = useState<AdminConfig>(() => cloneConfig(adminConfig))
   const [savedToast, setSavedToast] = useState(false)
+  const [autoAdjustMsg, setAutoAdjustMsg] = useState<string | null>(null)
 
   const activeByCategory = useMemo(() => {
     const map: Record<string, number> = {}
@@ -121,6 +122,16 @@ export function AdminPanelPage() {
           Target total de <strong>{nf(draft.totalPortfolioTarget)} SKUs</strong> e{' '}
           <strong>{nf(totalGlobalLaunches3y)} lançamentos</strong> distribuídos em 2027–2029 foram
           atualizados.
+        </FloraToast>
+      ) : null}
+
+      {autoAdjustMsg ? (
+        <FloraToast
+          tone="info"
+          title="Total ajustado automaticamente"
+          onClose={() => setAutoAdjustMsg(null)}
+        >
+          {autoAdjustMsg}
         </FloraToast>
       ) : null}
 
@@ -253,10 +264,23 @@ export function AdminPanelPage() {
                         value={draft.categoryTargets[cat] ?? 0}
                         onChange={(e) => {
                           const val = parseNonNegInt(e.target.value)
-                          setDraft((prev) => ({
-                            ...prev,
-                            categoryTargets: { ...prev.categoryTargets, [cat]: val },
-                          }))
+                          setDraft((prev) => {
+                            const nextTargets = { ...prev.categoryTargets, [cat]: val }
+                            const nextSum = cycleCategories.reduce(
+                              (acc, c) => acc + (nextTargets[c] ?? 0),
+                              0,
+                            )
+                            if (nextSum !== prev.totalPortfolioTarget) {
+                              setAutoAdjustMsg(
+                                `O Target total de portfólio futuro foi atualizado automaticamente para ${nf(nextSum)} SKUs para corresponder à soma das categorias.`,
+                              )
+                            }
+                            return {
+                              ...prev,
+                              categoryTargets: nextTargets,
+                              totalPortfolioTarget: nextSum,
+                            }
+                          })
                         }}
                       />
                     </td>
@@ -271,9 +295,8 @@ export function AdminPanelPage() {
                           value={catYears[year] ?? 0}
                           onChange={(e) => {
                             const val = parseNonNegInt(e.target.value)
-                            setDraft((prev) => ({
-                              ...prev,
-                              categoryLaunchesByYear: {
+                            setDraft((prev) => {
+                              const nextByYear = {
                                 ...prev.categoryLaunchesByYear,
                                 [cat]: {
                                   ...(prev.categoryLaunchesByYear[cat] ?? {
@@ -283,8 +306,25 @@ export function AdminPanelPage() {
                                   }),
                                   [year]: val,
                                 },
-                              },
-                            }))
+                              }
+                              const nextYearSum = cycleCategories.reduce(
+                                (acc, c) => acc + (nextByYear[c]?.[year] ?? 0),
+                                0,
+                              )
+                              if (nextYearSum !== prev.totalPlannedLaunchesByYear[year]) {
+                                setAutoAdjustMsg(
+                                  `O total de lançamentos de ${year} foi atualizado automaticamente para ${nf(nextYearSum)} para corresponder à soma das categorias.`,
+                                )
+                              }
+                              return {
+                                ...prev,
+                                categoryLaunchesByYear: nextByYear,
+                                totalPlannedLaunchesByYear: {
+                                  ...prev.totalPlannedLaunchesByYear,
+                                  [year]: nextYearSum,
+                                },
+                              }
+                            })
                           }}
                         />
                       </td>

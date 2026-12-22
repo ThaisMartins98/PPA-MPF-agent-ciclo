@@ -56,6 +56,8 @@ export function DiagnosisPage() {
   const navigate = useNavigate()
   const { filteredSkus, setFilter } = usePortfolioFilters()
   const [healthFocus, setHealthFocus] = useState<HealthClass | null>(null)
+  const [roleMetric, setRoleMetric] = useState<'skus' | 'gmv'>('skus')
+  const [roleHover, setRoleHover] = useState<string | null>(null)
   const list = filteredSkus
   const total = list.length
   const gmv = list.reduce((a, s) => a + s.gmv, 0)
@@ -92,12 +94,15 @@ export function DiagnosisPage() {
     l,
     n: list.filter((s) => s.lifecycleStage === l).length,
   }))
-  const roleMix = STRATEGIC_ROLE_ORDER.map((role) => {
+  const roleMix = STRATEGIC_ROLE_ORDER.map((role, idx) => {
     const items = list.filter((s) => strategicRoleOf(s) === role)
     const roleGmv = items.reduce((acc, s) => acc + s.gmv, 0)
+    const colors = ['#022138', '#1e6bff', '#0d9488', '#d97706', '#94a3b8']
     return {
       role,
+      color: colors[idx % colors.length],
       n: items.length,
+      roleGmv,
       pctSkus: total > 0 ? (items.length / total) * 100 : 0,
       pctGmv: gmv > 0 ? (roleGmv / gmv) * 100 : 0,
     }
@@ -188,15 +193,9 @@ export function DiagnosisPage() {
                     : 'Composição do recorte por classe. Clique numa classe para destacá-la.'
                 }
               />
-              <div className="gport-stack" aria-hidden>
-                {healthMix.map(({ h, n }) => (
-                  <span
-                    key={h}
-                    className={healthFill[h]}
-                    style={{ width: `${pct(n, total)}%` }}
-                    title={`${h}: ${n}`}
-                  />
-                ))}
+              <div className="dx-mix-head" aria-hidden>
+                <span>Classe</span>
+                <span>SKUs · %</span>
               </div>
               <ul className="dx-mix">
                 {healthMix.map(({ h, n }) => {
@@ -224,60 +223,136 @@ export function DiagnosisPage() {
             </FloraCard>
 
             <FloraCard>
-              <FloraSectionHead
-                title="Papel estratégico"
-                description="Participação por papel no recorte (% dos produtos vs. % do GMV)."
-              />
-              <div className="role-chart-legend" aria-hidden>
-                <span>
-                  <i className="role-swatch role-swatch--sku" /> % dos produtos
-                </span>
-                <span>
-                  <i className="role-swatch role-swatch--gmv" /> % do GMV
-                </span>
+              <div className="role-card-head">
+                <FloraSectionHead
+                  title="Papel estratégico"
+                  description="Distribuição por papel no recorte atual."
+                />
+                <div className="role-toggle" role="tablist" aria-label="Métrica do papel estratégico">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={roleMetric === 'skus'}
+                    className={`role-toggle-btn${roleMetric === 'skus' ? ' is-active' : ''}`}
+                    onClick={() => setRoleMetric('skus')}
+                  >
+                    % SKUs
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={roleMetric === 'gmv'}
+                    className={`role-toggle-btn${roleMetric === 'gmv' ? ' is-active' : ''}`}
+                    onClick={() => setRoleMetric('gmv')}
+                  >
+                    % GMV
+                  </button>
+                </div>
               </div>
-              <ul className="role-chart-list">
-                {roleMix.map(({ role, n, pctSkus, pctGmv }) => (
-                  <li key={role} className="role-chart-row">
-                    <div className="role-chart-label">
-                      <strong>{role}</strong>
-                      <span className="role-chart-count">{n}</span>
-                    </div>
-                    <div className="role-chart-bars">
-                      <div className="role-bar-line">
-                        <span className="role-bar-track">
-                          <i
-                            className="role-bar-fill role-bar-fill--sku"
-                            style={{ width: `${Math.min(100, pctSkus)}%` }}
-                          />
-                        </span>
-                        <em className="role-bar-val">
-                          {pctSkus.toLocaleString('pt-BR', {
-                            minimumFractionDigits: 1,
-                            maximumFractionDigits: 1,
-                          })}
-                          %
-                        </em>
+
+              {(() => {
+                const R = 64
+                const C = 2 * Math.PI * R
+                let accOffset = 0
+                const hovered = roleMix.find((r) => r.role === roleHover) ?? null
+                return (
+                  <div className="role-donut-layout">
+                    <div className="role-donut-wrap">
+                      <svg
+                        viewBox="0 0 172 172"
+                        className="role-donut-svg"
+                        role="img"
+                        aria-label={`Gráfico de rosca de papel estratégico por ${roleMetric === 'skus' ? 'SKUs' : 'GMV'}`}
+                      >
+                        <circle
+                          cx="86"
+                          cy="86"
+                          r={R}
+                          fill="none"
+                          stroke="var(--flora-color-container-solid-tertiary)"
+                          strokeWidth="22"
+                        />
+                        {roleMix.map((item) => {
+                          const share = roleMetric === 'skus' ? item.pctSkus : item.pctGmv
+                          const len = (share / 100) * C
+                          const dashOffset = -accOffset
+                          accOffset += len
+                          const isDim = roleHover != null && roleHover !== item.role
+                          return (
+                            <circle
+                              key={item.role}
+                              cx="86"
+                              cy="86"
+                              r={R}
+                              fill="none"
+                              stroke={item.color}
+                              strokeWidth={roleHover === item.role ? 25 : 22}
+                              strokeDasharray={`${Math.max(0, len - 1.5)} ${C}`}
+                              strokeDashoffset={dashOffset}
+                              transform="rotate(-90 86 86)"
+                              opacity={isDim ? 0.35 : 1}
+                              style={{ cursor: 'pointer', transition: 'opacity 140ms ease, stroke-width 140ms ease' }}
+                              onMouseEnter={() => setRoleHover(item.role)}
+                              onMouseLeave={() => setRoleHover(null)}
+                            />
+                          )
+                        })}
+                      </svg>
+                      <div className="role-donut-center">
+                        {hovered ? (
+                          <>
+                            <strong>
+                              {(roleMetric === 'skus' ? hovered.pctSkus : hovered.pctGmv).toLocaleString(
+                                'pt-BR',
+                                { minimumFractionDigits: 1, maximumFractionDigits: 1 },
+                              )}
+                              %
+                            </strong>
+                            <span>{hovered.role}</span>
+                          </>
+                        ) : (
+                          <>
+                            <strong>{roleMetric === 'skus' ? total : formatMm(gmv)}</strong>
+                            <span>{roleMetric === 'skus' ? 'SKUs ativos' : 'GMV total'}</span>
+                          </>
+                        )}
                       </div>
-                      <div className="role-bar-line">
-                        <span className="role-bar-track">
-                          <i
-                            className="role-bar-fill role-bar-fill--gmv"
-                            style={{ width: `${Math.min(100, pctGmv)}%` }}
-                          />
-                        </span>
-                        <em className="role-bar-val role-bar-val--gmv">
-                          {pctGmv.toLocaleString('pt-BR', {
-                            minimumFractionDigits: 1,
-                            maximumFractionDigits: 1,
-                          })}
-                          %
-                        </em>
-                      </div>
                     </div>
-                  </li>
-                ))}
-              </ul>
+
+                    <ul className="role-legend-list">
+                      {roleMix.map((item) => {
+                        const share = roleMetric === 'skus' ? item.pctSkus : item.pctGmv
+                        const isDim = roleHover != null && roleHover !== item.role
+                        return (
+                          <li
+                            key={item.role}
+                            className={`role-legend-item${isDim ? ' is-dim' : ''}${roleHover === item.role ? ' is-on' : ''}`}
+                            onMouseEnter={() => setRoleHover(item.role)}
+                            onMouseLeave={() => setRoleHover(null)}
+                          >
+                            <span
+                              className="role-legend-dot"
+                              style={{ background: item.color }}
+                              aria-hidden
+                            />
+                            <span className="role-legend-name">{item.role}</span>
+                            <em className="role-legend-val">
+                              {roleMetric === 'skus' ? `${item.n} · ` : `${formatMm(item.roleGmv)} · `}
+                              <strong>
+                                {share.toLocaleString('pt-BR', {
+                                  minimumFractionDigits: 1,
+                                  maximumFractionDigits: 1,
+                                })}
+                                %
+                              </strong>
+                            </em>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </div>
+                )
+              })()}
             </FloraCard>
           </div>
 
@@ -287,15 +362,9 @@ export function DiagnosisPage() {
                 title="Função econômica"
                 description="Saudável, alerta e detrator no recorte."
               />
-              <div className="gport-stack" aria-hidden>
-                {feMix.map(({ f, n }) => (
-                  <span
-                    key={f}
-                    className={`fe-${f.toLowerCase()}`}
-                    style={{ width: `${pct(n, total)}%` }}
-                    title={`${f}: ${n}`}
-                  />
-                ))}
+              <div className="dx-mix-head" aria-hidden>
+                <span>Classificação</span>
+                <span>SKUs · %</span>
               </div>
               <ul className="dx-mix dx-mix--static">
                 {feMix.map(({ f, n }) => (
@@ -321,18 +390,9 @@ export function DiagnosisPage() {
                 title="Ciclo de vida"
                 description="Estágio atual do recorte, do rampeamento ao post mortem."
               />
-              <div className="gport-stack" aria-hidden>
-                {lifeMix.map(({ l, n }) => {
-                  const decline = ['Declínio previsto', 'Declínio', 'Post Mortem'].includes(l)
-                  return (
-                    <span
-                      key={l}
-                      className={decline ? 'tone-fill-sub' : 'tone-fill-cons'}
-                      style={{ width: `${pct(n, total)}%` }}
-                      title={`${l}: ${n}`}
-                    />
-                  )
-                })}
+              <div className="dx-mix-head" aria-hidden>
+                <span>Estágio</span>
+                <span>SKUs · %</span>
               </div>
               <ul className="dx-mix dx-mix--static">
                 {lifeMix.map(({ l, n }) => {

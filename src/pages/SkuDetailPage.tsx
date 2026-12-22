@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { FloraButtonLink } from '../components/dsgb/FloraButtonLink'
+import { FloraTag } from '../components/dsgb/FloraTag'
+import { strategicRoleMeta, strategicRoleOf } from '../data/strategicRole'
 import {
   channelHealthClass,
   consumerOf,
   getSku,
   getSubstitutes,
-  paperOf,
   peerPriceOf,
   type Sku,
 } from '../data/mock'
@@ -256,15 +257,21 @@ export function SkuDetailContent({ sku, embedded = false, onOpenSku }: ContentPr
 
         <article className="gport-card">
           <h3>Papel estratégico</h3>
-          <StrategicRoleBadge value={sku.strategicRole} />
-          <p className="peer" style={{ marginTop: '0.55rem' }}>
-            {paperOf(sku.strategicRole).why}
-          </p>
-          <p className="muted tiny" style={{ marginTop: '0.4rem' }}>
-            {sku.healthClass === 'Subperformante' || sku.healthClass === 'Crítico'
-              ? paperOf(sku.strategicRole).whenWeak
-              : 'Saúde ok: acelerar ou proteger — não abrir face-out por meta de size.'}
-          </p>
+          {(() => {
+            const role = strategicRoleOf(sku)
+            const meta = strategicRoleMeta[role]
+            return (
+              <>
+                <FloraTag tone={meta.tone}>{role}</FloraTag>
+                <p className="peer" style={{ marginTop: '0.55rem' }}>
+                  {meta.summary}
+                </p>
+                <p className="muted tiny" style={{ marginTop: '0.4rem' }}>
+                  <strong>Indicador principal:</strong> {meta.indicator}
+                </p>
+              </>
+            )
+          })()}
           {sku.stockIndustryDays >= 150 && (
             <p className="stock-dre">
               Estoque indústria {sku.stockIndustryDays}d — corte seco vira perda na DRE.

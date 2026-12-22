@@ -690,7 +690,152 @@
   gap: var(--flora-spacing-12);
 }
 
-/* Gráfico Papel estratégico (Diagnóstico) */
+.dx-mix-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 0 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--flora-color-typography-secondary);
+}
+
+/* Gráfico Papel estratégico (Donut + Toggle) */
+.role-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--flora-spacing-12);
+  flex-wrap: wrap;
+}
+
+.role-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--flora-border-radius-8);
+  background: var(--flora-color-container-solid-secondary);
+  border: 1px solid var(--flora-color-border-primary);
+}
+
+.role-toggle-btn {
+  border: 0;
+  background: transparent;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--flora-color-typography-secondary);
+  cursor: pointer;
+}
+
+.role-toggle-btn.is-active {
+  background: var(--flora-color-action-primary);
+  color: #ffffff;
+}
+
+.role-donut-layout {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--flora-spacing-16);
+  margin-top: var(--flora-spacing-8);
+}
+
+.role-donut-wrap {
+  position: relative;
+  width: 168px;
+  height: 168px;
+}
+
+.role-donut-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.role-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 18px;
+  pointer-events: none;
+}
+
+.role-donut-center strong {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--flora-color-typography-primary);
+  line-height: 1.15;
+}
+
+.role-donut-center span {
+  font-size: 0.68rem;
+  color: var(--flora-color-typography-secondary);
+  line-height: 1.2;
+  margin-top: 2px;
+}
+
+.role-legend-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.role-legend-item {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: opacity 140ms ease, background 140ms ease;
+}
+
+.role-legend-item.is-on {
+  background: var(--flora-color-container-solid-secondary);
+}
+
+.role-legend-item.is-dim {
+  opacity: 0.45;
+}
+
+.role-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.role-legend-name {
+  color: var(--flora-color-typography-primary);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.role-legend-val {
+  font-style: normal;
+  font-size: 0.75rem;
+  color: var(--flora-color-typography-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.role-legend-val strong {
+  color: var(--flora-color-typography-primary);
+}
 .role-chart-legend {
   display: flex;
   align-items: center;
